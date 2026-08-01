@@ -4,205 +4,370 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Endpoint Weaver</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
     <style>
-        * {
+        :root {
+            --ground: #0C0C0E;
+            --surface: #161618;
+            --surface-hover: #1E1E21;
+            --border: #2A2A2E;
+            --border-light: #3A3A3F;
+            --label: #7A7A80;
+            --text: #CCCCD0;
+            --text-dim: #9A9AA0;
+            --text-bright: #EEEEF0;
+            --amber: #F59E0B;
+            --amber-dim: #92600A;
+            --mint: #34D399;
+            --mint-dim: #065F46;
+            --blue: #60A5FA;
+            --blue-dim: #1E3A5F;
+            --red: #F87171;
+            --mono: 'IBM Plex Mono', monospace;
+            --display: 'Space Grotesk', sans-serif;
+        }
+
+        *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
         }
 
-        /* === DARK MODE (default) === */
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-            background: #0f172a;
-            color: #e2e8f0;
+            font-family: var(--mono);
+            background: var(--ground);
+            color: var(--text);
             line-height: 1.6;
-            padding: 16px;
             min-height: 100vh;
-            display: flex;
-            flex-direction: column;
+            font-size: 14px;
+            -webkit-font-smoothing: antialiased;
         }
 
-        .container {
-            width: 100%;
-            max-width: 1400px;
+        /* Subtle grid texture */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.012) 1px, transparent 1px);
+            background-size: 24px 24px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .page {
+            position: relative;
+            z-index: 1;
+            max-width: 960px;
             margin: 0 auto;
-            flex: 1;
-            padding: 0 16px;
+            padding: 48px 24px 96px;
         }
 
-        h1 {
-            text-align: center;
-            margin-bottom: 16px;
-            color: #f1f5f9;
-            font-size: 1.8rem;
-            padding: 0 16px;
+        /* === HEADER === */
+        .site-header {
+            margin-bottom: 40px;
+            border-left: 2px solid var(--border);
+            padding-left: 20px;
         }
 
-        .section {
-            background: #1e293b;
-            border-radius: 12px;
-            padding: 16px 20px;
-            margin-bottom: 16px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-            min-width: 320px;
-            min-height: 180px;
-            max-width: 1200px;
+        .site-title {
+            font-family: var(--display);
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-bright);
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
         }
 
-        .section-header {
+        .site-title mark {
+            background: none;
+            color: var(--amber);
+        }
+
+        .site-subtitle {
+            font-size: 13px;
+            color: var(--label);
+            max-width: 520px;
+            line-height: 1.5;
+        }
+
+        /* === THREADED BLOCKS === */
+        .thread-block {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            margin-bottom: 0;
+            position: relative;
+        }
+
+        .thread-block + .thread-block {
+            border-top: none;
+        }
+
+        .thread-block:last-child {
+            margin-bottom: 24px;
+        }
+
+        /* Thread lines between blocks */
+        .thread-line {
+            height: 1px;
+            background: var(--border);
+            position: relative;
+            margin: 8px 0;
+        }
+
+        .thread-line::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: -1px;
+            height: 3px;
+            width: 48px;
+        }
+
+        .thread-line.amber::after { background: var(--amber); }
+        .thread-line.mint::after { background: var(--mint); }
+        .thread-line.blue::after { background: var(--blue); }
+
+        /* Accent top border per block */
+        .thread-block--input {
+            box-shadow: inset 0 2px 0 var(--amber-dim);
+        }
+
+        .thread-block--edit {
+            box-shadow: inset 0 2px 0 rgba(154, 154, 160, 0.35);
+        }
+
+        .thread-block--output {
+            box-shadow: inset 0 2px 0 var(--mint-dim);
+        }
+
+        /* === SECTION HEADERS === */
+        .block-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
-            padding-bottom: 10px;
-            border-bottom: 2px solid #334155;
+            padding: 14px 20px;
+            border-bottom: 1px solid var(--border);
+            gap: 12px;
             flex-wrap: wrap;
-            gap: 8px;
         }
 
-        .section-title {
-            font-size: 1.1rem;
-            font-weight: 600;
-            color: #f1f5f9;
-            min-width: 120px;
-        }
-
-        .btn {
-            padding: 8px 16px;
-            border: none;
-            border-radius: 6px;
-            font-size: 0.9rem;
+        .block-header__label {
+            font-family: var(--display);
+            font-size: 13px;
             font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: var(--text-dim);
+        }
+
+        .block-header__label mark {
+            background: none;
+        }
+
+        .thread-block--input .block-header__label mark { color: var(--amber); }
+        .thread-block--edit .block-header__label mark { color: var(--text-dim); }
+        .thread-block--output .block-header__label mark { color: var(--mint); }
+
+        .block-body {
+            padding: 20px;
+        }
+
+        .block-note {
+            font-size: 12px;
+            color: var(--label);
+            margin-top: 4px;
+        }
+
+        /* === BUTTONS === */
+        .btn {
+            font-family: var(--mono);
+            font-size: 12px;
+            font-weight: 500;
+            padding: 7px 14px;
+            border: 1px solid var(--border-light);
+            background: transparent;
+            color: var(--text-dim);
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.15s ease;
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            white-space: nowrap;
-            min-width: 80px;
         }
 
-        .btn-primary {
-            background: #3182ce;
-            color: white;
+        .btn:hover {
+            background: var(--surface-hover);
+            color: var(--text-bright);
+            border-color: #4A4A50;
         }
 
-        .btn-primary:hover {
-            background: #2c5282;
-            transform: translateY(-1px);
-            box-shadow: 0 2px 6px rgba(49,130,206,0.3);
+        .btn:focus-visible {
+            outline: 2px solid var(--amber);
+            outline-offset: 1px;
         }
 
-        .btn-secondary {
-            background: #334155;
-            color: #e2e8f0;
+        .btn--primary {
+            background: var(--amber-dim);
+            border-color: var(--amber-dim);
+            color: #FCD34D;
         }
 
-        .btn-secondary:hover {
-            background: #475569;
+        .btn--primary:hover {
+            background: #B45309;
+            border-color: #B45309;
+            color: #FEF3C7;
         }
 
-        .btn-danger {
-            background: #e53e3e;
-            color: white;
-            padding: 4px 10px;
-            font-size: 0.85rem;
+        .btn--mint {
+            background: var(--mint-dim);
+            border-color: var(--mint-dim);
+            color: #A7F3D0;
         }
 
-        .btn-danger:hover {
-            background: #c53030;
+        .btn--mint:hover {
+            background: #047857;
+            border-color: #047857;
+            color: #D1FAE5;
         }
 
-        .btn-sm {
+        .btn--red {
+            border-color: transparent;
+            background: transparent;
+            color: var(--label);
             padding: 4px 8px;
-            font-size: 0.8rem;
+        }
+
+        .btn--red:hover {
+            background: rgba(248, 113, 113, 0.12);
+            color: var(--red);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* === ICONS === */
+        .icon {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            flex-shrink: 0;
+            stroke: currentColor;
+            stroke-width: 1.5;
+            fill: none;
+        }
+
+        .btn .icon {
+            width: 12px;
+            height: 12px;
+        }
+
+        /* === TEXTAREA / INPUTS === */
+        textarea,
+        input[type="text"],
+        input[type="number"] {
+            font-family: var(--mono);
+            font-size: 13px;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            background: var(--ground);
+            color: var(--text-bright);
+            width: 100%;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+            line-height: 1.6;
+        }
+
+        textarea:focus,
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--border-light);
+            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.1);
+        }
+
+        textarea::placeholder,
+        input::placeholder {
+            color: var(--label);
+        }
+
+        .input-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--label);
+            margin-bottom: 6px;
+            display: block;
         }
 
         .input-group {
             margin-bottom: 14px;
-            min-width: 160px;
         }
 
-        label {
-            display: block;
-            margin-bottom: 4px;
-            font-weight: 500;
-            color: #4a5568;
-            font-size: 0.9rem;
-            min-height: 1.2em;
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 14px;
         }
 
-        input[type="text"],
-        input[type="number"],
-        textarea {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #475569;
-            border-radius: 6px;
-            font-size: 0.95rem;
-            transition: all 0.2s;
-            background: #0f172a;
-            color: #e2e8f0;
-        }
-
-        input[type="text"]:focus,
-        input[type="number"]:focus,
-        textarea:focus {
-            outline: none;
-            border-color: #3182ce;
-            box-shadow: 0 0 0 3px rgba(49,130,206,0.15);
-        }
-
-        input.error {
-            border-color: #e53e3e;
-        }
-
-        .error-message {
-            color: #e53e3e;
-            font-size: 0.8rem;
-            margin-top: 2px;
-            display: none;
-        }
-
-        .error-message.show {
-            display: block;
-        }
-
+        /* === ENDPOINT ROWS === */
         .endpoint-row {
-            border: 1px solid #475569;
-            border-radius: 8px;
-            padding: 14px;
+            border: 1px solid var(--border);
+            padding: 16px;
             margin-bottom: 12px;
-            background: #0f172a;
-        }
-
-        .endpoint-row:first-child {
-            margin-top: 0;
+            background: var(--ground);
         }
 
         .endpoint-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid #374151;
-            flex-wrap: wrap;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
             gap: 8px;
         }
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 1px solid #475569;
+
+        .endpoint-key {
+            color: var(--amber);
+            font-weight: 500;
+            font-size: 13px;
         }
 
         .endpoint-title {
-            font-weight: 600;
-            color: #f1f5f9;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-dim);
+        }
+
+        /* === MODELS NESTED SECTION === */
+        .model-section {
+            margin-top: 16px;
+            border: 1px solid var(--border);
+            padding: 14px;
+            background: rgba(12,12,14,0.5);
+        }
+
+        .model-section .block-header {
+            padding: 8px 0;
+            margin-bottom: 0;
+            border-bottom-width: 0.5px;
+        }
+
+        .model-section .block-header__label {
+            font-size: 11px;
         }
 
         .model-row {
@@ -210,427 +375,368 @@
             gap: 8px;
             margin-bottom: 8px;
             align-items: center;
-            flex-wrap: wrap;
         }
 
         .model-row input {
-            flex: 1 1 calc(50% - 10px);
-            min-width: 110px;
-            font-size: 0.88rem;
+            flex: 1;
+            min-width: 0;
+            font-size: 12px;
+            padding: 7px 10px;
         }
 
-        @media (min-width: 768px) {
-            .model-row input {
-                flex: 1 1 calc(33.333% - 10px);
-            }
-        }
-
+        /* === OUTPUT PANELS === */
         .output-section {
-            display: flex;
-            flex-wrap: wrap;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
             gap: 16px;
-            width: 100%;
         }
 
         .output-container {
-            flex: 1 1 48%;
-            min-width: 350px;
-            max-width: 55%;
-            background: #0a0e1a;
-            border-radius: 8px;
-            padding: 16px;
+            background: var(--ground);
+            border: 1px solid var(--border);
             display: flex;
             flex-direction: column;
-            max-width: 600px;
-        }
-
-        .output-container .code-container {
-            overflow: auto;
-            max-height: 500px;
-        }
-
-        @media (max-width: 1024px) {
-            .output-container {
-                flex: 1 1 100%;
-                min-width: 100%;
-            }
-        }
-
-        @media (max-width: 768px) {
-            body {
-                padding: 12px;
-            }
-            
-            .section {
-                padding: 14px;
-                margin-bottom: 14px;
-            }
-            
-            .section-title {
-                font-size: 1rem;
-            }
-            
-            .model-row {
-                flex-wrap: wrap;
-            }
-        }
-
-        @media (max-width: 480px) {
-            body {
-                padding: 8px;
-            }
-            
-            h1 {
-                font-size: 1.5rem;
-            }
-            
-            .section {
-                padding: 12px;
-                margin-bottom: 12px;
-            }
-            
-            .section-title {
-                font-size: 0.95rem;
-            }
-            
-            .endpoint-title {
-                font-size: 0.9rem;
-            }
-            
-            .btn {
-                font-size: 0.85rem;
-                padding: 6px 12px;
-            }
-        }
-            
-            .btn {
-                font-size: 0.85rem;
-                padding: 6px 12px;
-            }
-        }
-
-        .code-container {
-            position: relative;
-            height: min(40vh, 400px);
-            overflow: auto;
-            border-radius: 6px;
-        }
-
-        @media (min-width: 1024px) {
-            .code-container {
-                height: min(45vh, 450px);
-            }
-        }
-
-        @media (min-width: 1280px) {
-            .code-container {
-                height: min(50vh, 500px);
-            }
         }
 
         .output-tabs {
             display: flex;
-            gap: 6px;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
+            border-bottom: 1px solid var(--border);
         }
 
         .output-tab {
-            flex: 1 1 calc(50% - 3px);
-            padding: 6px 10px;
-            background: #1e293b;
-            min-width: 90px;
-            max-width: 140px;
-            font-size: 0.8rem;
-        }
+            font-family: var(--mono);
+            font-size: 11px;
+            padding: 8px 14px;
+            background: none;
             border: none;
-            color: #a0aec0;
-            border-radius: 4px;
+            color: var(--label);
             cursor: pointer;
-            font-size: 0.85rem;
-            transition: all 0.2s;
-        }
-
-        .output-tab.active {
-            background: #3182ce;
-            color: white;
+            transition: all 0.15s ease;
+            position: relative;
         }
 
         .output-tab:hover {
-            background: #475569;
+            color: var(--text-dim);
+        }
+
+        .output-tab:focus-visible {
+            outline: 2px solid var(--mint);
+            outline-offset: -2px;
+        }
+
+        .output-tab.active {
+            color: var(--mint);
+        }
+
+        .output-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--mint);
+        }
+
+        .code-container {
+            overflow: auto;
+            max-height: min(45vh, 450px);
         }
 
         pre {
             margin: 0;
-            padding: 12px;
-            border-radius: 4px;
-            font-family: 'Consolas', 'Monaco', monospace;
-            font-size: 0.85rem;
-            line-height: 1.5;
-            color: #e2e8f0;
-            font-weight: 400;
+            padding: 16px;
+            font-family: var(--mono) !important;
+            font-size: 12px !important;
+            line-height: 1.6 !important;
+            background: transparent !important;
         }
 
         pre code {
             color: inherit;
         }
 
-        #copy-feedback {
+        /* === COPY FEEDBACK === */
+        .copy-toast {
             position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: #38a169;
-            color: white;
+            bottom: 24px;
+            right: 24px;
+            font-family: var(--mono);
+            font-size: 12px;
+            background: #065F46;
+            color: #A7F3D0;
             padding: 10px 18px;
-            border-radius: 6px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            transform: translateY(100px);
+            border: 1px solid #047857;
+            transform: translateY(120px);
             opacity: 0;
-            transition: all 0.3s ease;
+            transition: all 0.25s ease;
             z-index: 1000;
-            font-size: 0.9rem;
-            white-space: nowrap;
         }
 
-        #copy-feedback.show {
+        .copy-toast.show {
             transform: translateY(0);
             opacity: 1;
         }
 
-        @media (max-width: 480px) {
-            #copy-feedback {
-                padding: 8px 14px;
-                font-size: 0.85rem;
-                bottom: 12px;
-                right: 12px;
-            }
-        }
-
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 14px;
-            width: 100%;
-        }
-
-        .row-actions {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-        }
-
-        .schema-badge {
-            display: inline-block;
-            background: #38a169;
-            color: white;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-size: 0.75rem;
-            font-weight: 500;
-            margin-left: 8px;
-        }
-
-        .action-bar {
-            display: flex;
-            justify-content: center;
-            gap: 10px;
-            margin-top: 14px;
-            flex-wrap: wrap;
-        }
-
+        /* === THEME TOGGLE === */
         .theme-toggle {
             position: fixed;
             top: 20px;
             right: 20px;
             z-index: 1000;
-            font-size: 1.1rem;
-            padding: 10px 18px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            font-family: var(--mono);
+            font-size: 11px;
+            padding: 7px 14px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            cursor: pointer;
+            transition: all 0.15s ease;
         }
 
-        /* === LIGHT MODE (overrides) === */
+        .theme-toggle:hover {
+            background: var(--surface-hover);
+            color: var(--text-bright);
+        }
+
+        .theme-toggle:focus-visible {
+            outline: 2px solid var(--amber);
+            outline-offset: 2px;
+        }
+
+        /* === ACTION BAR === */
+        .action-bar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 16px 20px;
+            border-top: 1px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        /* === LIGHT MODE === */
         body.light-mode {
-            background: #f1f5f9;
-            color: #1e293b;
+            --ground: #F5F5F7;
+            --surface: #FFFFFF;
+            --surface-hover: #F0F0F2;
+            --border: #E0E0E4;
+            --border-light: #C8C8CC;
+            --label: #8A8A90;
+            --text: #3A3A40;
+            --text-dim: #6A6A70;
+            --text-bright: #1A1A20;
         }
 
-        body.light-mode h1 {
-            color: #0f172a;
+        body.light-mode::before {
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.02) 1px, transparent 1px);
         }
 
-        body.light-mode .section {
-            background: #ffffff;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.08);
-        }
-
-        body.light-mode .section-header {
-            border-bottom-color: #e2e8f0;
-        }
-
-        body.light-mode .section-title {
-            color: #1e293b;
-        }
-
-        body.light-mode .btn-secondary {
-            background: #e2e8f0;
-            color: #475569;
-        }
-
-        body.light-mode .btn-secondary:hover {
-            background: #cbd5e0;
-        }
-
-        body.light-mode label {
-            color: #475569;
-        }
-
+        body.light-mode textarea,
         body.light-mode input[type="text"],
-        body.light-mode input[type="number"],
-        body.light-mode textarea {
-            background: #ffffff;
-            color: #1e293b;
-            border-color: #cbd5e0;
+        body.light-mode input[type="number"] {
+            background: #FAFAFB;
+            border-color: #D8D8DC;
         }
 
         body.light-mode .endpoint-row {
-            background: #f8fafc;
-            border-color: #e2e8f0;
+            background: #FAFAFB;
         }
 
-        body.light-mode .endpoint-header {
-            border-bottom-color: #e2e8f0;
-        }
-
-        body.light-mode .endpoint-title {
-            color: #1e293b;
+        body.light-mode .model-section {
+            background: rgba(245, 245, 247, 0.6);
         }
 
         body.light-mode .output-container {
-            background: #1e293b;
-        }
-        
-        .code-container {
-            max-height: min(45vh, 450px);
+            background: #F0F0F2;
         }
 
-        body.light-mode small {
-            color: #718096 !important;
+        body.light-mode pre code[class*="language"],
+        body.light-mode pre[class*="language"] {
+            background: transparent !important;
         }
 
-        body.light-mode .theme-toggle {
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        /* === RESPONSIVE === */
+        @media (max-width: 640px) {
+            .page {
+                padding: 32px 16px 72px;
+            }
+
+            .site-title {
+                font-size: 22px;
+            }
+
+            .block-header {
+                padding: 12px 16px;
+            }
+
+            .block-body {
+                padding: 16px;
+            }
+
+            .output-section {
+                grid-template-columns: 1fr;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .theme-toggle {
+                top: auto;
+                bottom: 16px;
+                right: 16px;
+            }
+
+            .copy-toast {
+                bottom: 56px;
+                right: 16px;
+            }
         }
-        
-        .theme-toggle {
-            z-index: 1000;
-            font-size: 1.1rem;
-            padding: 10px 18px;
-            box-shadow: 0 2px 12px rgba(0,0,0,0.2);
-            white-space: nowrap;
+
+        @media (max-width: 400px) {
+            .page {
+                padding: 24px 12px 64px;
+            }
+
+            .block-header,
+            .block-body {
+                padding-left: 12px;
+                padding-right: 12px;
+            }
+
+            .endpoint-row {
+                padding: 12px;
+            }
+        }
+
+        /* Reduced motion */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>
 <body>
-    <button class="btn btn-secondary theme-toggle" onclick="toggleTheme()" title="Toggle dark/light mode">
-        🌓
+    <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark/light mode">
+        theme
     </button>
 
-    <div class="container">
-        <h1>🧵 Endpoint Weaver</h1>
-        <small style="color: #718096; display: block; margin-top: 4px;">Weave new endpoints into your AI harness JSON without breaking formatting</small>
+    <div class="page">
+        <header class="site-header">
+            <h1 class="site-title"><mark>{ }</mark> Endpoint Weaver</h1>
+            <p class="site-subtitle">Paste your AI harness JSON, add or edit endpoints visually. Changes merge into your pasted structure — untouched keys stay intact.</p>
+        </header>
 
-        <div class="section">
-            <div class="section-header">
+        <!-- INPUT -->
+        <div class="thread-block thread-block--input">
+            <div class="block-header">
                 <div>
-                    <div class="section-title">Global Settings</div>
-                    <small style="color: inherit; opacity: 0.7;">Schema version will auto-detect from loaded JSON</small>
+                    <div class="block-header__label"><mark>$</mark> source</div>
+                    <div class="block-note">Schema version auto-detected from loaded JSON</div>
                 </div>
-                <input type="file" id="importFile" accept=".json" style="display: none;">
-                <button class="btn btn-secondary" onclick="document.getElementById('importFile').click()">
-                    📁 Import JSON
-                </button>
-                <button class="btn btn-secondary" onclick="document.getElementById('pasteArea').focus()">
-                    📋 Paste JSON
-                </button>
+                <div class="btn-group">
+                    <input type="file" id="importFile" accept=".json" style="display: none;">
+                    <button class="btn" onclick="document.getElementById('importFile').click()">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        Import
+                    </button>
+                    <button class="btn" onclick="document.getElementById('pasteArea').focus()">
+                        <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        Paste JSON
+                    </button>
+                </div>
             </div>
-            <div class="input-group">
-                <label for="pasteArea">Paste JSON directly:</label>
-                <textarea id="pasteArea" rows="4" placeholder="Paste your JSON config here (Opencode, Codex, Claude, etc.)..." style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e0; border-radius: 6px; font-size: 0.95rem; font-family: monospace; resize: vertical; min-height: 120px; max-height: 250px;"></textarea>
-            </div>
-
-            <div class="form-grid">
-                <div class="input-group">
-                    <label for="appTitle">App Title</label>
-                    <input type="text" id="appTitle" placeholder="Enter app title">
+            <div class="block-body">
+                <div class="input-group" style="margin-bottom: 10px;">
+                    <label class="input-label" for="pasteArea">raw config input</label>
+                    <textarea id="pasteArea" rows="4" placeholder="{ ...pasted JSON... }"></textarea>
+                </div>
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label class="input-label" for="appTitle">app title</label>
+                        <input type="text" id="appTitle" placeholder="Enter app title">
+                    </div>
                 </div>
             </div>
         </div>
 
-        <div class="section">
-            <div class="section-header">
-                <div class="section-title">Endpoints</div>
-                <button class="btn btn-secondary" onclick="addEndpoint()">
-                    ➕ Add Endpoint
+        <div class="thread-line amber"></div>
+
+        <!-- ENDPOINTS -->
+        <div class="thread-block thread-block--edit">
+            <div class="block-header">
+                <div class="block-header__label"><mark>&middot;</mark> endpoints</div>
+                <button class="btn" onclick="addEndpoint()">
+                    <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                    Add Endpoint
                 </button>
             </div>
-
-            <div id="endpointsContainer"></div>
-
+            <div class="block-body">
+                <div id="endpointsContainer"></div>
+            </div>
             <div class="action-bar">
-                <button class="btn btn-primary" onclick="generateJSON()">
-                    📝 Format JSON
+                <button class="btn btn--primary" onclick="generateJSON()">
+                    <svg class="icon" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    Generate JSON
                 </button>
-                <button class="btn btn-secondary" onclick="resetForm()">
-                    🔄 Reset
+                <button class="btn" onclick="resetForm()">
+                    <svg class="icon" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                    Reset
                 </button>
             </div>
         </div>
 
-        <div class="section">
-            <div class="section-header">
-                <div class="section-title">Output</div>
-                <button class="btn btn-primary btn-sm" onclick="copyOutput()">
-                    📋 Copy
+        <div class="thread-line mint"></div>
+
+        <!-- OUTPUT -->
+        <div class="thread-block thread-block--output">
+            <div class="block-header">
+                <div class="block-header__label"><mark>&#10003;</mark> output</div>
+                <button class="btn btn--mint" onclick="copyOutput()">
+                    <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    Copy to clipboard
                 </button>
             </div>
-
-            <div class="output-section">
-                <div class="output-container">
-                    <div class="output-tabs">
-                        <button class="output-tab active" onclick="showOutput('pretty')">Pretty</button>
-                        <button class="output-tab" onclick="showOutput('minified')">Minified</button>
+            <div class="block-body">
+                <div class="output-section">
+                    <div class="output-container">
+                        <div class="output-tabs">
+                            <button class="output-tab active" onclick="showOutput('pretty')">Pretty</button>
+                            <button class="output-tab" onclick="showOutput('minified')">Minified</button>
+                        </div>
+                        <div class="code-container" id="codeContainer">
+                            <pre><code id="codeOutput" class="language-json">// merged output appears here</code></pre>
+                        </div>
                     </div>
-                    <div class="code-container" id="codeContainer">
-                        <pre><code id="codeOutput" class="language-json">Your formatted JSON will appear here...</code></pre>
-                    </div>
-                </div>
-
-                <div class="output-container">
-                    <div class="output-tabs">
-                        <button class="output-tab active" onclick="showOutput('raw')">Raw</button>
-                        <button class="output-tab" onclick="showOutput('raw-minified')">Raw Minified</button>
-                    </div>
-                    <div class="code-container" id="codeContainerRaw">
-                        <pre><code id="codeOutputRaw" class="language-json">Your formatted JSON will appear here...</code></pre>
+                    <div class="output-container">
+                        <div class="output-tabs">
+                            <button class="output-tab active" onclick="showOutput('raw')">Raw</button>
+                            <button class="output-tab" onclick="showOutput('raw-minified')">Minified</button>
+                        </div>
+                        <div class="code-container" id="codeContainerRaw">
+                            <pre><code id="codeOutputRaw" class="language-json">// raw output appears here</code></pre>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <div id="copy-feedback">✅ Copied to clipboard!</div>
+    <div class="copy-toast" id="copy-feedback">copied to clipboard</div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
     <script>
         const DEFAULT_NPM = '@ai-sdk/openai-compatible';
         let currentOutputMode = 'pretty';
-        let basePasteConfig = null; // Full original pasted JSON structure
-        let basePasteProviders = null; // Just the provider object for form parsing
+        let basePasteConfig = null;
+        let basePasteProviders = null;
 
         function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
 
-        // Load saved form data from localStorage
         function loadSavedData() {
             try {
                 const saved = localStorage.getItem('aiHarnessData');
@@ -649,7 +755,6 @@
             }
         }
 
-        // Real-time update: saves AND regenerates output with debounce
         let updateTimer;
         function debouncedUpdate() {
             clearTimeout(updateTimer);
@@ -659,7 +764,6 @@
             }, 300);
         }
 
-        // Save form data to localStorage
         function saveFormData() {
             try {
                 const endpoints = [];
@@ -693,7 +797,6 @@
             }
         }
 
-        // Add an endpoint row
         function addEndpoint(endpointData = {}) {
             const container = document.getElementById('endpointsContainer');
             const rowId = 'endpoint-' + Date.now();
@@ -710,41 +813,42 @@
             row.innerHTML = `
                 <div class="endpoint-header">
                     <div class="endpoint-title">${key ? '<span class="endpoint-key">' + key + '</span>' : 'Endpoint'}</div>
-                    <div class="row-actions">
-                        <button type="button" class="btn btn-danger btn-sm" onclick="removeEndpoint('${rowId}')">
-                            ✕
+                    <div class="btn-group">
+                        <button type="button" class="btn btn--red" onclick="removeEndpoint('${rowId}')" title="Remove endpoint">
+                            <svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                         </button>
                     </div>
                 </div>
                 <div class="form-grid">
                     <div class="input-group">
-                        <label for="${rowId}-key">Key</label>
+                        <label class="input-label" for="${rowId}-keyInput">Key</label>
                         <input type="text" id="${rowId}-keyInput" class="endpoint-key-input" 
                                placeholder="e.g., lmstudio" value="${key}" oninput="debouncedUpdate()">
                     </div>
                 </div>
                 <div class="form-grid">
                     <div class="input-group">
-                        <label for="${rowId}-name">Name</label>
+                        <label class="input-label" for="${rowId}-name">Name</label>
                         <input type="text" id="${rowId}-name" class="endpoint-name" 
                                placeholder="e.g., Local Server" value="${name}" oninput="debouncedUpdate()">
                     </div>
                     <div class="input-group">
-                        <label for="${rowId}-npm">NPM Package</label>
+                        <label class="input-label" for="${rowId}-npm">NPM Package</label>
                         <input type="text" id="${rowId}-npm" class="endpoint-npm" 
                                placeholder="${DEFAULT_NPM}" value="${npm}" oninput="debouncedUpdate()">
                     </div>
                     <div class="input-group">
-                        <label for="${rowId}-baseurl">Base URL</label>
+                        <label class="input-label" for="${rowId}-baseurl">Base URL</label>
                         <input type="text" id="${rowId}-baseurl" class="endpoint-baseurl" 
                                placeholder="e.g., http://localhost:1234/v1" value="${baseURL}" oninput="debouncedUpdate()">
                     </div>
                 </div>
-                <div class="section" style="margin-top: 12px;">
-                    <div class="section-header">
-                        <div class="section-title" style="font-size: 0.95rem;">Models</div>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="addModel('${rowId}')">
-                            ➕ Add Model
+                <div class="model-section">
+                    <div class="block-header">
+                        <div class="block-header__label">Models</div>
+                        <button type="button" class="btn" onclick="addModel('${rowId}')" style="font-size:11px;padding:5px 10px;">
+                            <svg class="icon" viewBox="0 0 24 24" style="width:11px;height:11px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Add Model
                         </button>
                     </div>
                     <div id="${rowId}-models"></div>
@@ -764,7 +868,6 @@
             debouncedUpdate();
         }
 
-        // Add a model row to an endpoint
         function addModel(endpointId, modelData = {}) {
             const modelsContainer = document.getElementById(endpointId + '-models');
             const rowId = 'model-' + Date.now();
@@ -774,10 +877,10 @@
             row.id = rowId;
 
             row.innerHTML = `
-                <input type="text" class="model-id" placeholder="Model ID/Key" value="${modelData.id || ''}" oninput="debouncedUpdate()">
+                <input type="text" class="model-id" placeholder="Model ID" value="${modelData.id || ''}" oninput="debouncedUpdate()">
                 <input type="text" class="model-name" placeholder="Display Name" value="${modelData.name || ''}" oninput="debouncedUpdate()">
-                <button type="button" class="btn btn-danger btn-sm" onclick="removeModel('${rowId}')">
-                    ✕
+                <button type="button" class="btn btn--red" onclick="removeModel('${rowId}')" title="Remove model">
+                    <svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                 </button>
             `;
 
@@ -785,7 +888,6 @@
             debouncedUpdate();
         }
 
-        // Remove an endpoint row
         function removeEndpoint(id) {
             const row = document.getElementById(id);
             if (row) {
@@ -794,16 +896,13 @@
             }
         }
 
-        // Edit an endpoint (focus the name field so user can edit)
         function editEndpoint(id) {
             const row = document.getElementById(id);
             if (!row) return;
-
             const nameInput = row.querySelector('.endpoint-name');
             if (nameInput) nameInput.focus();
         }
 
-        // Remove a model row
         function removeModel(id) {
             const row = document.getElementById(id);
             if (row) {
@@ -812,20 +911,17 @@
             }
         }
 
-        // Import JSON file
         document.getElementById('importFile').addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = function(event) {
                 importJSON(event.target.result);
-                e.target.value = ''; // Reset input
+                e.target.value = '';
             };
             reader.readAsText(file);
         });
 
-        // Paste JSON from textarea - auto-import on paste and with debounce for typing
         const pasteArea = document.getElementById('pasteArea');
         let parseTimeout;
 
@@ -883,9 +979,8 @@
                     rows[i].remove();
                 }
 
-                  // Store the full original config to preserve all fields
-                  basePasteConfig = deepClone(data);
-                  basePasteProviders = deepClone(data.provider);
+                basePasteConfig = deepClone(data);
+                basePasteProviders = deepClone(data.provider);
 
                 const providerKeys = Object.keys(data.provider);
                 providerKeys.forEach(key => {
@@ -901,20 +996,17 @@
             }
         }
 
-        // Generate formatted JSON
         function generateJSON() {
             try {
-                // Deep clone the full pasted config to preserve $schema, auth, models, etc.
                 let output = {};
                 if (basePasteConfig) {
                     const cloned = deepClone(basePasteConfig);
                     Object.keys(cloned).forEach(key => {
-                        if (key === 'provider') return; // provider merged separately below
+                        if (key === 'provider') return;
                         output[key] = cloned[key];
                     });
                 }
 
-                // Build provider object: paste base + form overrides
                 let providerObj = {};
                 if (basePasteProviders) {
                     const provCloned = deepClone(basePasteProviders);
@@ -923,7 +1015,6 @@
                     });
                 }
 
-                // Merge form endpoint rows on top of pasted providers
                 const rows = document.querySelectorAll('.endpoint-row');
                 for (let i = 0; i < rows.length; i++) {
                     const row = rows[i];
@@ -932,7 +1023,6 @@
                     const npm = row.querySelector('.endpoint-npm')?.value || DEFAULT_NPM;
                     const baseURL = (row.querySelector('.endpoint-baseurl')?.value || '').trim();
 
-                    // Collect models from form
                     const modelsObj = {};
                     const modelRows = row.querySelectorAll('.model-row');
                     for (let j = 0; j < modelRows.length; j++) {
@@ -944,7 +1034,6 @@
                         }
                     }
 
-                    // If provider key exists from paste, merge form fields into it
                     if (providerObj[key]) {
                         const existing = providerObj[key];
                         let mergedOptions = {};
@@ -963,7 +1052,6 @@
                             models: Object.keys(modelsObj).length > 0 ? modelsObj : (existing.models || {})
                         };
                     } else {
-                        // New form-only provider
                         const newObj = { npm, name };
                         if (baseURL) newObj.options = { baseURL };
                         if (Object.keys(modelsObj).length > 0) newObj.models = modelsObj;
@@ -971,7 +1059,6 @@
                     }
                 }
 
-                // Remove empty options/models objects from providers
                 Object.keys(providerObj).forEach(k => {
                     const ep = providerObj[k];
                     if (!ep || typeof ep !== 'object') return;
@@ -979,12 +1066,10 @@
                     if (ep.models && typeof ep.models === 'object' && Object.keys(ep.models).length === 0) delete ep.models;
                 });
 
-                // Only attach provider key if there's data
                 if (Object.keys(providerObj).length > 0) {
                     output.provider = providerObj;
                 }
 
-                // Default $schema if missing from paste and no provider either
                 if (!output.$schema && (!output.provider || Object.keys(output.provider).length === 0)) {
                     output.$schema = 'https://opencode.ai/config.json';
                     output.provider = {};
@@ -999,7 +1084,6 @@
             }
         }
 
-        // Copy to clipboard
         function copyOutput() {
             try {
                 const textToCopy = currentOutputMode === 'raw' || currentOutputMode === 'raw-minified' 
@@ -1017,7 +1101,6 @@
             }
         }
 
-        // Show copy feedback
         function showCopyFeedback() {
             const feedback = document.getElementById('copy-feedback');
             feedback.classList.add('show');
@@ -1026,12 +1109,10 @@
             }, 2000);
         }
 
-        // Switch output view modes
         function showOutput(mode) {
             currentOutputMode = mode;
             
             try {
-                // Update active tab styling
                 const tabs = document.querySelectorAll('.output-tabs .output-tab');
                 tabs.forEach(tab => {
                     tab.classList.toggle('active', 
@@ -1042,7 +1123,6 @@
                     );
                 });
 
-                // Determine which code block to show based on mode
                 const codeOutputEl = document.getElementById('codeOutput');
                 const codeOutputRawEl = document.getElementById('codeOutputRaw');
 
@@ -1070,9 +1150,8 @@
             }
         }
 
-        // Reset form to initial state
         function resetForm() {
-            if (!confirm('Are you sure you want to reset all data?')) return;
+            if (!confirm('Reset all data?')) return;
 
             try {
                 const appTitleInput = document.getElementById('appTitle');
@@ -1084,21 +1163,18 @@
                 }
                 
                 localStorage.removeItem('aiHarnessData');
-                document.getElementById('codeOutput').textContent = 'Your formatted JSON will appear here...';
-                document.getElementById('codeOutputRaw').textContent = 'Your formatted JSON will appear here...';
+                document.getElementById('codeOutput').textContent = '// merged output appears here';
+                document.getElementById('codeOutputRaw').textContent = '// raw output appears here';
                 Prism.highlightAll();
             } catch (e) {
                 console.error('Reset error:', e);
             }
         }
 
-        // Load saved data on page load
         loadSavedData();
 
-        // Generate initial JSON
         setTimeout(generateJSON, 100);
 
-        // Dark/Light mode (runs after all functions are defined)
         const savedTheme = localStorage.getItem('aiHarnessTheme') || 'dark';
         let isDarkMode = savedTheme === 'dark';
         
@@ -1112,7 +1188,6 @@
             applyTheme();
         }
 
-        // Apply theme on page load (after all functions are defined)
         applyTheme();
     </script>
 </body>
