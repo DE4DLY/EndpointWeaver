@@ -400,7 +400,19 @@
 
         .output-tabs {
             display: flex;
+            align-items: center;
+            justify-content: space-between;
             border-bottom: 1px solid var(--border);
+        }
+
+        .output-tabs__labels {
+            display: flex;
+        }
+
+        .output-copy-btn {
+            margin: 4px 8px;
+            font-size: 11px;
+            padding: 6px 12px;
         }
 
         .output-tab {
@@ -439,7 +451,8 @@
         }
 
         .code-container {
-            overflow: auto;
+            overflow-y: auto;
+            overflow-x: hidden;
             max-height: min(45vh, 450px);
         }
 
@@ -450,10 +463,15 @@
             font-size: 12px !important;
             line-height: 1.6 !important;
             background: transparent !important;
+            white-space: pre-wrap !important;
+            word-break: break-word !important;
+            overflow-wrap: anywhere !important;
         }
 
         pre code {
             color: inherit;
+            white-space: pre-wrap !important;
+            word-break: break-word !important;
         }
 
         /* === COPY FEEDBACK === */
@@ -695,17 +713,19 @@
         <div class="thread-block thread-block--output">
             <div class="block-header">
                 <div class="block-header__label"><mark>&#10003;</mark> output</div>
-                <button class="btn btn--mint" onclick="copyOutput()">
-                    <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    Copy to clipboard
-                </button>
             </div>
             <div class="block-body">
                 <div class="output-section">
                     <div class="output-container">
                         <div class="output-tabs">
-                            <button class="output-tab active" onclick="showOutput('pretty')">Pretty</button>
-                            <button class="output-tab" onclick="showOutput('minified')">Minified</button>
+                            <div class="output-tabs__labels">
+                                <button class="output-tab active" onclick="showLeftOutput('raw')">Raw</button>
+                                <button class="output-tab" onclick="showLeftOutput('raw-minified')">Minified</button>
+                            </div>
+                            <button class="btn btn--mint output-copy-btn" onclick="copyLeftOutput()">
+                                <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                Copy
+                            </button>
                         </div>
                         <div class="code-container" id="codeContainer">
                             <pre><code id="codeOutput" class="language-json">// merged output appears here</code></pre>
@@ -713,8 +733,14 @@
                     </div>
                     <div class="output-container">
                         <div class="output-tabs">
-                            <button class="output-tab active" onclick="showOutput('raw')">Raw</button>
-                            <button class="output-tab" onclick="showOutput('raw-minified')">Minified</button>
+                            <div class="output-tabs__labels">
+                                <button class="output-tab active" onclick="showRightOutput('pretty')">Pretty</button>
+                                <button class="output-tab" onclick="showRightOutput('minified')">Minified</button>
+                            </div>
+                            <button class="btn btn--mint output-copy-btn" onclick="copyRightOutput()">
+                                <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                Copy
+                            </button>
                         </div>
                         <div class="code-container" id="codeContainerRaw">
                             <pre><code id="codeOutputRaw" class="language-json">// raw output appears here</code></pre>
@@ -731,7 +757,8 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
     <script>
         const DEFAULT_NPM = '@ai-sdk/openai-compatible';
-        let currentOutputMode = 'pretty';
+        let leftOutputMode = 'raw';
+        let rightOutputMode = 'pretty';
         let basePasteConfig = null;
         let basePasteProviders = null;
 
@@ -1084,21 +1111,24 @@
             }
         }
 
-        function copyOutput() {
-            try {
-                const textToCopy = currentOutputMode === 'raw' || currentOutputMode === 'raw-minified' 
-                    ? document.getElementById('codeOutputRaw').textContent 
-                    : document.getElementById('codeOutput').textContent;
+        function copyLeftOutput() {
+            const textToCopy = document.getElementById('codeOutput').textContent;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                showCopyFeedback();
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                alert('Failed to copy to clipboard. Please try again.');
+            });
+        }
 
-                navigator.clipboard.writeText(textToCopy).then(() => {
-                    showCopyFeedback();
-                }).catch(err => {
-                    console.error('Failed to copy:', err);
-                    alert('Failed to copy to clipboard. Please try again.');
-                });
-            } catch (e) {
-                console.error('Copy error:', e);
-            }
+        function copyRightOutput() {
+            const textToCopy = document.getElementById('codeOutputRaw').textContent;
+            navigator.clipboard.writeText(textToCopy).then(() => {
+                showCopyFeedback();
+            }).catch(err => {
+                console.error('Failed to copy:', err);
+                alert('Failed to copy to clipboard. Please try again.');
+            });
         }
 
         function showCopyFeedback() {
@@ -1109,44 +1139,59 @@
             }, 2000);
         }
 
-        function showOutput(mode) {
-            currentOutputMode = mode;
-            
+        function showLeftOutput(mode) {
+            leftOutputMode = mode;
+
             try {
-                const tabs = document.querySelectorAll('.output-tabs .output-tab');
+                const container = document.getElementById('codeContainer').parentElement;
+                const tabs = container.querySelectorAll('.output-tab');
                 tabs.forEach(tab => {
-                    tab.classList.toggle('active', 
-                        (mode === 'pretty' && tab.textContent.includes('Pretty')) ||
-                        (mode === 'minified' && tab.textContent.includes('Minified')) ||
+                    tab.classList.toggle('active',
                         (mode === 'raw' && tab.textContent.includes('Raw')) ||
-                        (mode === 'raw-minified' && tab.textContent.includes('Raw Minified'))
+                        (mode === 'raw-minified' && tab.textContent.includes('Minified'))
                     );
                 });
 
                 const codeOutputEl = document.getElementById('codeOutput');
-                const codeOutputRawEl = document.getElementById('codeOutputRaw');
+                document.getElementById('codeContainer').style.display = 'block';
 
-                if (mode === 'pretty' || mode === 'minified') {
-                    codeOutputEl.parentElement.style.display = 'block';
-                    codeOutputRawEl.parentElement.style.display = 'none';
-
-                    if (mode === 'minified') {
-                        try { codeOutputEl.textContent = JSON.stringify(JSON.parse(codeOutputEl.textContent)); } catch(e) {}
-                    } else {
-                        try { codeOutputEl.textContent = JSON.stringify(JSON.parse(codeOutputRawEl.textContent), null, 2); } catch(e) {}
-                    }
+                if (mode === 'raw-minified') {
+                    try { codeOutputEl.textContent = JSON.stringify(JSON.parse(codeOutputEl.textContent)); } catch(e) {}
                 } else {
-                    codeOutputEl.parentElement.style.display = 'none';
-                    codeOutputRawEl.parentElement.style.display = 'block';
-
-                    if (mode === 'raw-minified') {
-                        try { codeOutputRawEl.textContent = JSON.stringify(JSON.parse(codeOutputRawEl.textContent)); } catch(e) {}
-                    }
+                    try { codeOutputEl.textContent = JSON.stringify(JSON.parse(codeOutputEl.textContent), null, 2); } catch(e) {}
                 }
 
                 Prism.highlightAll();
             } catch (e) {
-                console.error('Show output error:', e);
+                console.error('Show left output error:', e);
+            }
+        }
+
+        function showRightOutput(mode) {
+            rightOutputMode = mode;
+
+            try {
+                const container = document.getElementById('codeContainerRaw').parentElement;
+                const tabs = container.querySelectorAll('.output-tab');
+                tabs.forEach(tab => {
+                    tab.classList.toggle('active',
+                        (mode === 'pretty' && tab.textContent.includes('Pretty')) ||
+                        (mode === 'minified' && tab.textContent.includes('Minified'))
+                    );
+                });
+
+                const codeOutputRawEl = document.getElementById('codeOutputRaw');
+                document.getElementById('codeContainerRaw').style.display = 'block';
+
+                if (mode === 'minified') {
+                    try { codeOutputRawEl.textContent = JSON.stringify(JSON.parse(codeOutputRawEl.textContent)); } catch(e) {}
+                } else {
+                    try { codeOutputRawEl.textContent = JSON.stringify(JSON.parse(codeOutputRawEl.textContent), null, 2); } catch(e) {}
+                }
+
+                Prism.highlightAll();
+            } catch (e) {
+                console.error('Show right output error:', e);
             }
         }
 
