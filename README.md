@@ -2,6 +2,8 @@
 
 Merge new AI endpoints into your harness JSON config without breaking existing formatting or structure. Works with Opencode and other AI tool configurations.
 
+<img width="857" height="1308" alt="image" src="https://github.com/user-attachments/assets/28d00463-ffb6-4378-a59d-e5163877a302" />
+
 ## Features
 
 - **Drop-in paste** — Paste your original `.json` config and it stays intact
