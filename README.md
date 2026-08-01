@@ -1,6 +1,6 @@
 # 🧵 Endpoint Weaver
 
-Merge new AI endpoints into your harness JSON config without breaking existing formatting or structure. Works with Opencode, Codex, Claude, Pi, Pai, and other AI tool configurations.
+Merge new AI endpoints into your harness JSON config without breaking existing formatting or structure. Works with Opencode and other AI tool configurations.
 
 ## Features
 
