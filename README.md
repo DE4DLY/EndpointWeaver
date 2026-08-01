@@ -1,0 +1,29 @@
+# 🧵 Endpoint Weaver
+
+Merge new AI endpoints into your harness JSON config without breaking existing formatting or structure. Works with Opencode, Codex, Claude, Pi, Pai, and other AI tool configurations.
+
+## Features
+
+- **Drop-in paste** — Paste your original `.json` config and it stays intact
+- **Form-based editing** — Add or modify endpoints visually; changes merge into the pasted structure
+- **Preserves all keys** — `$schema`, `auth`, top-level `models`, extra provider fields (`apiKey`, `headers`, etc.) are kept untouched
+- **Real-time preview** — Output updates within ~300ms of any change
+- **Dark / Light theme** — Toggle between themes globally
+- **Scrollable output panels** — Review long configs easily before copying
+- **Clipboard copy** — One-click export in pretty, minified, or raw formats
+
+## How It Works
+
+1. Paste your existing AI harness JSON into the text area
+2. Providers are parsed and shown as editable endpoint rows
+3. Add new endpoints or edit existing ones using the form fields
+4. The output panel merges your changes **on top of** the pasted JSON — untouched providers stay as-is
+5. Copy the result and drop it back into your harness
+
+## Usage
+
+Open `index.html` in any browser. No build step, no dependencies, no server required.
+
+## License
+
+See [LICENSE.md](LICENSE.md) for details.
