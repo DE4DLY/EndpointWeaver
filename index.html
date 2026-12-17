@@ -6,28 +6,44 @@
     <title>Endpoint Weaver</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
     <style>
+        /* ============================================================
+           Endpoint Weaver — "Graphite & Brass"
+           A quiet, workbench-grade interface for a config-weaving tool.
+           Palette: graphite grounds, one restrained brass accent, deep
+           sage for output, muted clay for danger. Fraunces carries the
+           wordmark; IBM Plex Sans speaks to the user; IBM Plex Mono is
+           reserved for data.
+           ============================================================ */
+
         :root {
-            --ground: #0C0C0E;
-            --surface: #161618;
-            --surface-hover: #1E1E21;
-            --border: #2A2A2E;
-            --border-light: #3A3A3F;
-            --label: #7A7A80;
-            --text: #CCCCD0;
-            --text-dim: #9A9AA0;
-            --text-bright: #EEEEF0;
-            --amber: #F59E0B;
-            --amber-dim: #92600A;
-            --mint: #34D399;
-            --mint-dim: #065F46;
-            --blue: #60A5FA;
-            --blue-dim: #1E3A5F;
-            --red: #F87171;
+            --ground: #131417;
+            --surface: #1A1C20;
+            --surface-hover: #23262B;
+            --border: #2A2D32;
+            --border-strong: #3B3F46;
+            --label: #8B9097;
+            --text: #C6CAD0;
+            --text-dim: #9CA2A9;
+            --text-bright: #EEF0F3;
+            --accent: #C69749;
+            --accent-hover: #D2A75C;
+            --accent-ink: #15161A;
+            --accent-soft: rgba(198, 151, 73, 0.14);
+            --ok: #85B091;
+            --ok-deep: #223A2B;
+            --ok-deep-hover: #2C4A36;
+            --ok-border: #375A42;
+            --ok-soft: #D3E4D6;
+            --err: #C77E72;
+            --err-soft: rgba(199, 126, 114, 0.12);
             --mono: 'IBM Plex Mono', monospace;
-            --display: 'Space Grotesk', sans-serif;
+            --sans: 'IBM Plex Sans', sans-serif;
+            --display: 'Fraunces', Georgia, serif;
+            --radius: 8px;
+            --radius-sm: 6px;
         }
 
         *, *::before, *::after {
@@ -37,112 +53,83 @@
         }
 
         body {
-            font-family: var(--mono);
+            font-family: var(--sans);
+            font-size: 14px;
             background: var(--ground);
             color: var(--text);
             line-height: 1.6;
             min-height: 100vh;
-            font-size: 14px;
             -webkit-font-smoothing: antialiased;
+            text-rendering: optimizeLegibility;
         }
 
-        /* Subtle grid texture */
-        body::before {
-            content: '';
-            position: fixed;
-            inset: 0;
-            background-image: 
-                linear-gradient(rgba(255,255,255,0.012) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(255,255,255,0.012) 1px, transparent 1px);
-            background-size: 24px 24px;
-            pointer-events: none;
-            z-index: 0;
+        ::selection {
+            background: rgba(198, 151, 73, 0.28);
+            color: var(--text-bright);
         }
 
         .page {
             position: relative;
-            z-index: 1;
-            max-width: 960px;
+            max-width: 980px;
             margin: 0 auto;
-            padding: 48px 24px 96px;
+            padding: 52px 24px 96px;
         }
 
         /* === HEADER === */
         .site-header {
-            margin-bottom: 40px;
-            border-left: 2px solid var(--border);
-            padding-left: 20px;
+            margin-bottom: 36px;
         }
 
         .site-title {
             font-family: var(--display);
-            font-size: 28px;
-            font-weight: 700;
+            font-size: 34px;
+            font-weight: 600;
+            font-variation-settings: 'opsz' 36;
             color: var(--text-bright);
-            letter-spacing: -0.5px;
-            margin-bottom: 6px;
+            letter-spacing: -0.015em;
+            line-height: 1.2;
         }
 
-        .site-title mark {
-            background: none;
-            color: var(--amber);
+        .version {
+            font-family: var(--mono);
+            font-size: 10.5px;
+            font-weight: 500;
+            color: var(--label);
+            border: 1px solid var(--border-strong);
+            border-radius: 999px;
+            padding: 2px 9px;
+            margin-left: 10px;
+            vertical-align: 0.22em;
+            letter-spacing: 0.02em;
         }
 
         .site-subtitle {
-            font-size: 13px;
-            color: var(--label);
-            max-width: 520px;
-            line-height: 1.5;
+            font-size: 14px;
+            color: var(--text-dim);
+            max-width: 560px;
+            line-height: 1.6;
+            margin-top: 8px;
         }
 
-        /* === THREADED BLOCKS === */
+        /* === PIPELINE BLOCKS === */
         .thread-block {
             background: var(--surface);
             border: 1px solid var(--border);
-            margin-bottom: 0;
+            border-radius: var(--radius);
             position: relative;
         }
 
-        .thread-block + .thread-block {
-            border-top: none;
-        }
-
-        .thread-block:last-child {
-            margin-bottom: 24px;
-        }
-
-        /* Thread lines between blocks */
+        /* Signature: the stitch seam — a dashed connector between the
+           pipeline stages, a quiet nod to the loom. */
         .thread-line {
-            height: 1px;
-            background: var(--border);
-            position: relative;
-            margin: 8px 0;
+            width: 0;
+            height: 22px;
+            border-left: 2px dashed var(--border-strong);
+            margin: 14px 0 14px 29px;
         }
 
         .thread-line::after {
-            content: '';
-            position: absolute;
-            left: 0;
-            top: -1px;
-            height: 3px;
-            width: 48px;
-        }
-
-        .thread-line.amber::after { background: var(--amber); }
-        .thread-line.mint::after { background: var(--mint); }
-        .thread-line.blue::after { background: var(--blue); }
-
-        /* Accent top border per block */
-        .thread-block--input {
-            box-shadow: inset 0 2px 0 var(--amber-dim);
-        }
-
-        .thread-block--edit {
-            box-shadow: inset 0 2px 0 rgba(154, 154, 160, 0.35);
-        }
-
-        .thread-block--output {
-            box-shadow: inset 0 2px 0 var(--mint-dim);
+            content: none;
         }
 
         /* === SECTION HEADERS === */
@@ -157,93 +144,89 @@
         }
 
         .block-header__label {
-            font-family: var(--display);
-            font-size: 13px;
-            font-weight: 500;
+            font-family: var(--sans);
+            font-size: 12px;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 1.2px;
+            letter-spacing: 0.09em;
             color: var(--text-dim);
         }
-
-        .block-header__label mark {
-            background: none;
-        }
-
-        .thread-block--input .block-header__label mark { color: var(--amber); }
-        .thread-block--edit .block-header__label mark { color: var(--text-dim); }
-        .thread-block--output .block-header__label mark { color: var(--mint); }
 
         .block-body {
             padding: 20px;
         }
 
         .block-note {
-            font-size: 12px;
+            font-size: 12.5px;
             color: var(--label);
             margin-top: 4px;
         }
 
         /* === BUTTONS === */
         .btn {
-            font-family: var(--mono);
-            font-size: 12px;
+            font-family: var(--sans);
+            font-size: 13px;
             font-weight: 500;
-            padding: 7px 14px;
-            border: 1px solid var(--border-light);
+            padding: 8px 14px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
             background: transparent;
             color: var(--text-dim);
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
             display: inline-flex;
             align-items: center;
-            gap: 6px;
+            gap: 7px;
+            line-height: 1.2;
         }
 
         .btn:hover {
             background: var(--surface-hover);
             color: var(--text-bright);
-            border-color: #4A4A50;
+            border-color: var(--label);
         }
 
         .btn:focus-visible {
-            outline: 2px solid var(--amber);
+            outline: 2px solid var(--accent);
             outline-offset: 1px;
         }
 
         .btn--primary {
-            background: var(--amber-dim);
-            border-color: var(--amber-dim);
-            color: #FCD34D;
+            background: var(--accent);
+            border-color: var(--accent);
+            color: var(--accent-ink);
+            font-weight: 600;
         }
 
         .btn--primary:hover {
-            background: #B45309;
-            border-color: #B45309;
-            color: #FEF3C7;
+            background: var(--accent-hover);
+            border-color: var(--accent-hover);
+            color: var(--accent-ink);
         }
 
         .btn--mint {
-            background: var(--mint-dim);
-            border-color: var(--mint-dim);
-            color: #A7F3D0;
+            background: var(--ok-deep);
+            border-color: var(--ok-deep);
+            color: var(--ok-soft);
         }
 
         .btn--mint:hover {
-            background: #047857;
-            border-color: #047857;
-            color: #D1FAE5;
+            background: var(--ok-deep-hover);
+            border-color: var(--ok-deep-hover);
+            color: var(--text-bright);
         }
 
         .btn--red {
             border-color: transparent;
             background: transparent;
             color: var(--label);
-            padding: 4px 8px;
+            padding: 6px 8px;
         }
 
         .btn--red:hover {
-            background: rgba(248, 113, 113, 0.12);
-            color: var(--red);
+            background: var(--err-soft);
+            color: var(--err);
+            border-color: transparent;
         }
 
         .btn-group {
@@ -265,8 +248,8 @@
         }
 
         .btn .icon {
-            width: 12px;
-            height: 12px;
+            width: 13px;
+            height: 13px;
         }
 
         /* === TEXTAREA / INPUTS === */
@@ -276,7 +259,8 @@
             font-family: var(--mono);
             font-size: 13px;
             padding: 9px 12px;
-            border: 1px solid var(--border);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
             background: var(--ground);
             color: var(--text-bright);
             width: 100%;
@@ -293,8 +277,8 @@
         input[type="text"]:focus,
         input[type="number"]:focus {
             outline: none;
-            border-color: var(--border-light);
-            box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.1);
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-soft);
         }
 
         textarea::placeholder,
@@ -303,10 +287,11 @@
         }
 
         .input-label {
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
-            color: var(--label);
+            font-family: var(--sans);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.01em;
+            color: var(--text-dim);
             margin-bottom: 6px;
             display: block;
         }
@@ -324,6 +309,7 @@
         /* === ENDPOINT ROWS === */
         .endpoint-row {
             border: 1px solid var(--border);
+            border-radius: var(--radius);
             padding: 16px;
             margin-bottom: 12px;
             background: var(--ground);
@@ -334,40 +320,44 @@
             justify-content: space-between;
             align-items: center;
             margin-bottom: 14px;
-            padding-bottom: 10px;
+            padding-bottom: 12px;
             border-bottom: 1px solid var(--border);
             gap: 8px;
         }
 
         .endpoint-key {
-            color: var(--amber);
+            color: var(--accent);
+            font-family: var(--mono);
             font-weight: 500;
             font-size: 13px;
         }
 
         .endpoint-title {
             font-size: 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
             color: var(--text-dim);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
         }
 
         /* === MODELS NESTED SECTION === */
         .model-section {
             margin-top: 16px;
             border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
             padding: 14px;
-            background: rgba(12,12,14,0.5);
+            background: rgba(0, 0, 0, 0.22);
         }
 
         .model-section .block-header {
-            padding: 8px 0;
+            padding: 4px 0 10px;
             margin-bottom: 0;
-            border-bottom-width: 0.5px;
+            border-bottom: 1px solid var(--border);
         }
 
         .model-section .block-header__label {
-            font-size: 11px;
+            font-size: 11.5px;
         }
 
         .model-row {
@@ -375,6 +365,7 @@
             gap: 8px;
             margin-bottom: 8px;
             align-items: center;
+            flex-wrap: wrap;
         }
 
         .model-row input {
@@ -382,6 +373,47 @@
             min-width: 0;
             font-size: 12px;
             padding: 7px 10px;
+        }
+
+        .model-id { flex: 1.4; }
+        .model-name { flex: 1; }
+
+        .model-limit {
+            flex: 0 0 84px;
+            min-width: 84px;
+            text-align: right;
+        }
+
+        /* === DRAG & DROP / REORDER === */
+        .drag-handle {
+            display: inline-flex;
+            align-items: center;
+            cursor: grab;
+            color: var(--label);
+            user-select: none;
+            padding: 2px 0;
+        }
+
+        .drag-handle:active { cursor: grabbing; }
+
+        .endpoint-row.dragging { opacity: 0.45; }
+        .endpoint-row.drag-over-before { box-shadow: inset 0 3px 0 var(--accent); }
+        .endpoint-row.drag-over-after { box-shadow: inset 0 -3px 0 var(--accent); }
+
+        .btn--icon { padding: 6px 8px; }
+        .btn--icon:disabled { opacity: 0.3; cursor: default; }
+        .btn--icon:disabled:hover {
+            background: transparent;
+            color: var(--text-dim);
+            border-color: var(--border-strong);
+        }
+
+        .endpoint-key-input.dup { border-color: var(--err); }
+
+        .endpoint-raw {
+            font-size: 12px;
+            color: var(--label);
+            word-break: break-all;
         }
 
         /* === OUTPUT PANELS === */
@@ -394,8 +426,10 @@
         .output-container {
             background: var(--ground);
             border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
             display: flex;
             flex-direction: column;
+            overflow: hidden;
         }
 
         .output-tabs {
@@ -410,44 +444,45 @@
         }
 
         .output-copy-btn {
-            margin: 4px 8px;
-            font-size: 11px;
+            margin: 6px 8px;
+            font-size: 12px;
             padding: 6px 12px;
         }
 
         .output-tab {
-            font-family: var(--mono);
-            font-size: 11px;
-            padding: 8px 14px;
+            font-family: var(--sans);
+            font-size: 12.5px;
+            font-weight: 500;
+            padding: 10px 16px;
             background: none;
             border: none;
             color: var(--label);
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: color 0.15s ease;
             position: relative;
         }
 
         .output-tab:hover {
-            color: var(--text-dim);
+            color: var(--text);
         }
 
         .output-tab:focus-visible {
-            outline: 2px solid var(--mint);
+            outline: 2px solid var(--accent);
             outline-offset: -2px;
         }
 
         .output-tab.active {
-            color: var(--mint);
+            color: var(--text-bright);
         }
 
         .output-tab.active::after {
             content: '';
             position: absolute;
             bottom: -1px;
-            left: 0;
-            right: 0;
+            left: 12px;
+            right: 12px;
             height: 2px;
-            background: var(--mint);
+            background: var(--accent);
         }
 
         .code-container {
@@ -479,15 +514,17 @@
             position: fixed;
             bottom: 24px;
             right: 24px;
-            font-family: var(--mono);
-            font-size: 12px;
-            background: #065F46;
-            color: #A7F3D0;
-            padding: 10px 18px;
-            border: 1px solid #047857;
+            font-family: var(--sans);
+            font-size: 13px;
+            font-weight: 500;
+            background: var(--ok-deep);
+            color: var(--ok-soft);
+            padding: 11px 18px;
+            border: 1px solid var(--ok-border);
+            border-radius: var(--radius-sm);
             transform: translateY(120px);
             opacity: 0;
-            transition: all 0.25s ease;
+            transition: transform 0.25s ease, opacity 0.25s ease;
             z-index: 1000;
         }
 
@@ -502,78 +539,107 @@
             top: 20px;
             right: 20px;
             z-index: 1000;
-            font-family: var(--mono);
-            font-size: 11px;
-            padding: 7px 14px;
+            font-family: var(--sans);
+            font-size: 12px;
+            font-weight: 500;
+            padding: 8px 14px;
             background: var(--surface);
             border: 1px solid var(--border);
+            border-radius: 999px;
             color: var(--text-dim);
             cursor: pointer;
-            transition: all 0.15s ease;
+            transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .theme-toggle .icon {
+            width: 13px;
+            height: 13px;
         }
 
         .theme-toggle:hover {
             background: var(--surface-hover);
             color: var(--text-bright);
+            border-color: var(--border-strong);
         }
 
         .theme-toggle:focus-visible {
-            outline: 2px solid var(--amber);
+            outline: 2px solid var(--accent);
             outline-offset: 2px;
         }
 
         /* === ACTION BAR === */
         .action-bar {
             display: flex;
-            justify-content: center;
+            justify-content: flex-start;
             gap: 10px;
             padding: 16px 20px;
             border-top: 1px solid var(--border);
             flex-wrap: wrap;
         }
 
-        /* === LIGHT MODE === */
+        /* === LIGHT MODE — "Paper & Ink"
+           Every surface sits on a soft paper ramp (page recedes, panels
+           lift, inset rows sink slightly) instead of crowding pure white,
+           so the eye reads structure from luminance steps, not glare. */
         body.light-mode {
-            --ground: #F5F5F7;
-            --surface: #FFFFFF;
-            --surface-hover: #F0F0F2;
-            --border: #E0E0E4;
-            --border-light: #C8C8CC;
-            --label: #8A8A90;
-            --text: #3A3A40;
-            --text-dim: #6A6A70;
-            --text-bright: #1A1A20;
-        }
-
-        body.light-mode::before {
-            background-image: 
-                linear-gradient(rgba(0,0,0,0.02) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0,0,0,0.02) 1px, transparent 1px);
+            --ground: #F0EFEC;
+            --surface: #FBFAF8;
+            --surface-hover: #F0EEEA;
+            --inset: #F4F3EF;
+            --border: #DDDCD6;
+            --border-strong: #C3C2BB;
+            --label: #676B70;
+            --text: #2E3136;
+            --text-dim: #4F545A;
+            --text-bright: #17191C;
+            --accent: #8A651F;
+            --accent-hover: #74551B;
+            --accent-ink: #FFFDF7;
+            --accent-soft: rgba(138, 101, 31, 0.16);
+            --ok-deep: #E3EEE5;
+            --ok-deep-hover: #D3E3D6;
+            --ok-border: #B1C9B5;
+            --ok-soft: #215030;
+            --err: #9A4236;
+            --err-soft: rgba(154, 66, 54, 0.1);
         }
 
         body.light-mode textarea,
         body.light-mode input[type="text"],
         body.light-mode input[type="number"] {
-            background: #FAFAFB;
-            border-color: #D8D8DC;
+            background: var(--inset);
         }
 
         body.light-mode .endpoint-row {
-            background: #FAFAFB;
+            background: var(--inset);
         }
 
         body.light-mode .model-section {
-            background: rgba(245, 245, 247, 0.6);
+            background: var(--inset);
         }
 
         body.light-mode .output-container {
-            background: #F0F0F2;
+            background: var(--inset);
         }
 
+        /* Recolor prism-tomorrow tokens so highlighted JSON reads
+           properly on the light ground. */
         body.light-mode pre code[class*="language"],
         body.light-mode pre[class*="language"] {
             background: transparent !important;
         }
+
+        body.light-mode pre .token.punctuation { color: #5C6066; }
+        body.light-mode pre .token.property { color: #8A651F; }
+        body.light-mode pre .token.string,
+        body.light-mode pre .token.attr-value { color: #2F6B4F; }
+        body.light-mode pre .token.number,
+        body.light-mode pre .token.boolean,
+        body.light-mode pre .token.null { color: #5A4E8F; }
+        body.light-mode pre .token.comment { color: #797E83; }
 
         /* === RESPONSIVE === */
         @media (max-width: 640px) {
@@ -582,7 +648,7 @@
             }
 
             .site-title {
-                font-size: 22px;
+                font-size: 26px;
             }
 
             .block-header {
@@ -591,6 +657,10 @@
 
             .block-body {
                 padding: 16px;
+            }
+
+            .thread-line {
+                margin-left: 21px;
             }
 
             .output-section {
@@ -608,7 +678,7 @@
             }
 
             .copy-toast {
-                bottom: 56px;
+                bottom: 58px;
                 right: 16px;
             }
         }
@@ -635,25 +705,26 @@
                 transition-duration: 0.01ms !important;
             }
         }
-    </style>
+</style>
 </head>
 <body>
     <button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark/light mode">
-        theme
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg>
+        Theme
     </button>
 
     <div class="page">
         <header class="site-header">
-            <h1 class="site-title"><mark>{ }</mark> Endpoint Weaver</h1>
-            <p class="site-subtitle">Paste your AI harness JSON, add or edit endpoints visually. Changes merge into your pasted structure — untouched keys stay intact.</p>
+            <h1 class="site-title">Endpoint Weaver<span class="version">v0.0.4</span></h1>
+            <p class="site-subtitle">Paste your harness JSON — endpoints and models are detected automatically. Edit, reorder, and add to them; everything you don't touch stays exactly as it was.</p>
         </header>
 
         <!-- INPUT -->
         <div class="thread-block thread-block--input">
             <div class="block-header">
                 <div>
-                    <div class="block-header__label"><mark>$</mark> source</div>
-                    <div class="block-note">Schema version auto-detected from loaded JSON</div>
+                    <div class="block-header__label">Source config</div>
+                    <div class="block-note" id="sourceNote">Paste or import JSON — endpoints detected from "provider" or "providers" automatically</div>
                 </div>
                 <div class="btn-group">
                     <input type="file" id="importFile" accept=".json" style="display: none;">
@@ -669,27 +740,27 @@
             </div>
             <div class="block-body">
                 <div class="input-group" style="margin-bottom: 10px;">
-                    <label class="input-label" for="pasteArea">raw config input</label>
-                    <textarea id="pasteArea" rows="4" placeholder="{ ...pasted JSON... }"></textarea>
+                    <label class="input-label" for="pasteArea">Raw config</label>
+                    <textarea id="pasteArea" rows="4" placeholder="{ ... paste your JSON config ... }"></textarea>
                 </div>
                 <div class="form-grid">
                     <div class="input-group">
-                        <label class="input-label" for="appTitle">app title</label>
-                        <input type="text" id="appTitle" placeholder="Enter app title">
+                        <label class="input-label" for="appTitle">App title</label>
+                        <input type="text" id="appTitle" placeholder="Enter app title" oninput="debouncedUpdate()">
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="thread-line amber"></div>
+        <div class="thread-line"></div>
 
         <!-- ENDPOINTS -->
         <div class="thread-block thread-block--edit">
             <div class="block-header">
-                <div class="block-header__label"><mark>&middot;</mark> endpoints</div>
+                <div class="block-header__label">Endpoints</div>
                 <button class="btn" onclick="addEndpoint()">
                     <svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                    Add Endpoint
+                    Add endpoint
                 </button>
             </div>
             <div class="block-body">
@@ -707,12 +778,12 @@
             </div>
         </div>
 
-        <div class="thread-line mint"></div>
+        <div class="thread-line"></div>
 
         <!-- OUTPUT -->
         <div class="thread-block thread-block--output">
             <div class="block-header">
-                <div class="block-header__label"><mark>&#10003;</mark> output</div>
+                <div class="block-header__label">Output</div>
             </div>
             <div class="block-body">
                 <div class="output-section">
@@ -751,32 +822,110 @@
         </div>
     </div>
 
-    <div class="copy-toast" id="copy-feedback">copied to clipboard</div>
+    <div class="copy-toast" id="copy-feedback">Copied to clipboard</div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
     <script>
         const DEFAULT_NPM = '@ai-sdk/openai-compatible';
+        const DEFAULT_SOURCE_NOTE = 'Paste or import JSON — endpoints detected from "provider" or "providers" automatically';
         let leftOutputMode = 'raw';
         let rightOutputMode = 'pretty';
-        let basePasteConfig = null;
-        let basePasteProviders = null;
+
+        // === STATE (single source of truth) ===
+        // endpoints: [{ uid, key, isNew, raw?, data?, models: [{ id, raw?, obj? }] }]
+        let endpoints = [];
+        let baseConfig = null;         // pasted JSON minus the endpoints section
+        let providerKey = null;        // 'provider' | 'providers'
+        let providerKeyPosition = -1;  // original position of the section, to preserve output order
+        let uidSeq = 0;
 
         function deepClone(obj) { return JSON.parse(JSON.stringify(obj)); }
+        function nextUid(prefix) { return prefix + '-' + (++uidSeq) + '-' + Math.random().toString(36).slice(2, 7); }
+        function findEp(uid) { return endpoints.find(e => e.uid === uid); }
+        function epIndex(uid) { return endpoints.findIndex(e => e.uid === uid); }
+
+        function esc(s) {
+            return String(s ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // === PERSISTENCE ===
+        function saveFormData() {
+            try {
+                const data = {
+                    appTitle: document.getElementById('appTitle')?.value || '',
+                    endpoints,
+                    baseConfig,
+                    providerKey,
+                    providerKeyPosition
+                };
+                localStorage.setItem('aiHarnessData', JSON.stringify(data));
+            } catch (e) {
+                console.error('Save error:', e);
+            }
+        }
+
+        function normalizeState() {
+            endpoints = (Array.isArray(endpoints) ? endpoints : []).filter(ep => ep && typeof ep === 'object');
+            endpoints.forEach(ep => {
+                if (!ep.uid) ep.uid = nextUid('ep');
+                if (typeof ep.key !== 'string') ep.key = '';
+                if (ep.isNew !== false) ep.isNew = true;
+                if (ep.raw === undefined) {
+                    if (typeof ep.data !== 'object' || ep.data === null || Array.isArray(ep.data)) ep.data = {};
+                    if (!Array.isArray(ep.models)) ep.models = [];
+                    ep.models.forEach(m => {
+                        if (!m || typeof m !== 'object') return;
+                        if (typeof m.id !== 'string') m.id = '';
+                        if (m.raw === undefined && (typeof m.obj !== 'object' || m.obj === null || Array.isArray(m.obj))) m.obj = {};
+                    });
+                }
+            });
+        }
 
         function loadSavedData() {
             try {
                 const saved = localStorage.getItem('aiHarnessData');
-                if (saved) {
-                    const data = JSON.parse(saved);
-                    if (data.appTitle) {
-                        const appTitleInput = document.getElementById('appTitle');
-                        if (appTitleInput) appTitleInput.value = data.appTitle;
-                    }
-                    if (data.endpoints && Array.isArray(data.endpoints)) {
-                        data.endpoints.forEach(ep => addEndpoint(ep));
-                    }
+                if (!saved) return;
+                const data = JSON.parse(saved);
+
+                const appTitleInput = document.getElementById('appTitle');
+                if (appTitleInput && data.appTitle) appTitleInput.value = data.appTitle;
+
+                if (Array.isArray(data.endpoints)) {
+                    // Migrate v0.0.3 shape ({key, name, npm, baseURL, models:[{id,name}]}) if needed
+                    endpoints = data.endpoints.map(ep => {
+                        if (ep && (ep.raw !== undefined || (ep.data && typeof ep.data === 'object'))) return ep;
+                        const legacy = ep || {};
+                        const obj = {};
+                        if (legacy.name) obj.name = legacy.name;
+                        if (legacy.npm) obj.npm = legacy.npm;
+                        if (legacy.baseURL) obj.options = { baseURL: legacy.baseURL };
+                        return {
+                            uid: legacy.uid || nextUid('ep'),
+                            key: legacy.key || '',
+                            isNew: true,
+                            data: obj,
+                            models: (Array.isArray(legacy.models) ? legacy.models : []).map(m => ({
+                                id: (m && m.id) || '',
+                                obj: (m && m.name) ? { name: m.name } : {}
+                            }))
+                        };
+                    });
                 }
+                if (data.providerKey) providerKey = data.providerKey;
+                if (typeof data.providerKeyPosition === 'number') providerKeyPosition = data.providerKeyPosition;
+                if (data.baseConfig && typeof data.baseConfig === 'object' && !Array.isArray(data.baseConfig)) baseConfig = data.baseConfig;
+
+                normalizeState();
+                renderEndpoints();
+
+                const note = document.getElementById('sourceNote');
+                if (note && providerKey) note.textContent = `Restored session — "${providerKey}" section loaded`;
             } catch (e) {
                 console.error('Failed to load saved data:', e);
             }
@@ -791,153 +940,322 @@
             }, 300);
         }
 
-        function saveFormData() {
-            try {
-                const endpoints = [];
-                const rows = document.querySelectorAll('.endpoint-row');
-                for (let i = 0; i < rows.length; i++) {
-                    const ep = rows[i];
-                    const key = ep.querySelector('.endpoint-key-input')?.value || '';
-                    endpoints.push({
-                        key: key,
-                        name: ep.querySelector('.endpoint-name')?.value || '',
-                        npm: ep.querySelector('.endpoint-npm')?.value || DEFAULT_NPM,
-                        baseURL: ep.querySelector('.endpoint-baseurl')?.value || '',
-                        models: []
-                    });
-                    const models = ep.querySelectorAll('.model-row');
-                    for (let j = 0; j < models.length; j++) {
-                        const model = models[j];
-                        endpoints[i].models.push({
-                            id: model.querySelector('.model-id')?.value || '',
-                            name: model.querySelector('.model-name')?.value || ''
-                        });
-                    }
-                }
-                const data = {
-                    appTitle: document.getElementById('appTitle')?.value || '',
-                    endpoints
-                };
-                localStorage.setItem('aiHarnessData', JSON.stringify(data));
-            } catch (e) {
-                console.error('Save error:', e);
-            }
+        // === RENDERING ===
+        function renderEndpoints() {
+            const container = document.getElementById('endpointsContainer');
+            container.innerHTML = '';
+            endpoints.forEach((ep, i) => container.appendChild(buildEndpointRow(ep, i)));
+            updateDupMarks();
         }
 
-        function addEndpoint(endpointData = {}) {
-            const container = document.getElementById('endpointsContainer');
-            const rowId = 'endpoint-' + Date.now();
-
-            const key = endpointData.key || '';
-            const name = endpointData.name || '';
-            const npm = endpointData.npm || DEFAULT_NPM;
-            const baseURL = endpointData.baseURL || endpointData.options?.baseURL || '';
-
+        function buildEndpointRow(ep, index) {
+            const uid = ep.uid;
             const row = document.createElement('div');
             row.className = 'endpoint-row';
-            row.id = rowId;
+            row.dataset.uid = uid;
+            row.draggable = true;
+            row.addEventListener('dragstart', e => onDragStart(e, uid));
+            row.addEventListener('dragover', e => onDragOver(e, uid));
+            row.addEventListener('dragleave', () => clearDragMarks(row));
+            row.addEventListener('drop', e => onDrop(e, uid));
+            row.addEventListener('dragend', () => onDragEnd(row));
 
-            row.innerHTML = `
+            const handle = '<span class="drag-handle" title="Drag to reorder"><svg class="icon" viewBox="0 0 24 24"><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/></svg></span>';
+            const upDisabled = index === 0 ? 'disabled' : '';
+            const downDisabled = index === endpoints.length - 1 ? 'disabled' : '';
+            const keyLabel = (ep.key && ep.key.trim()) ? esc(ep.key) : 'Endpoint';
+
+            const headerHtml = `
                 <div class="endpoint-header">
-                    <div class="endpoint-title">${key ? '<span class="endpoint-key">' + key + '</span>' : 'Endpoint'}</div>
+                    <div class="endpoint-title">
+                        ${handle}
+                        <span class="endpoint-key" id="key-label-${uid}">${keyLabel}</span>
+                        ${ep.raw !== undefined ? '<span class="block-note">non-object entry — preserved as pasted</span>' : ''}
+                    </div>
                     <div class="btn-group">
-                        <button type="button" class="btn btn--red" onclick="removeEndpoint('${rowId}')" title="Remove endpoint">
+                        <button type="button" class="btn btn--icon" title="Move up" onclick="moveEndpoint('${uid}', -1)" ${upDisabled}>
+                            <svg class="icon" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+                        </button>
+                        <button type="button" class="btn btn--icon" title="Move down" onclick="moveEndpoint('${uid}', 1)" ${downDisabled}>
+                            <svg class="icon" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <button type="button" class="btn btn--icon" title="Duplicate endpoint" onclick="duplicateEndpoint('${uid}')">
+                            <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        </button>
+                        <button type="button" class="btn btn--red" title="Remove endpoint" onclick="removeEndpoint('${uid}')">
                             <svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                         </button>
                     </div>
+                </div>`;
+
+            if (ep.raw !== undefined) {
+                row.innerHTML = headerHtml + `<div class="endpoint-raw">${esc(JSON.stringify(ep.raw))}</div>`;
+                return row;
+            }
+
+            const nameVal = typeof ep.data.name === 'string' ? ep.data.name : '';
+            const npmVal = typeof ep.data.npm === 'string' ? ep.data.npm : '';
+            const baseURLVal = (ep.data.options && typeof ep.data.options === 'object' && typeof ep.data.options.baseURL === 'string') ? ep.data.options.baseURL : '';
+
+            let modelRowsHtml = '';
+            (ep.models || []).forEach((m, mi) => {
+                if (m.raw !== undefined) {
+                    modelRowsHtml += `
+                        <div class="model-row">
+                            <input type="text" class="model-id" value="${esc(m.id)}" disabled title="Non-object entry — preserved as pasted">
+                            <span class="endpoint-raw" style="flex:1;">${esc(JSON.stringify(m.raw))}</span>
+                            <button type="button" class="btn btn--red" onclick="removeModel('${uid}', ${mi})" title="Remove model">
+                                <svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </button>
+                        </div>`;
+                } else {
+                    const ctx = (m.obj.limit && typeof m.obj.limit.context === 'number') ? m.obj.limit.context : '';
+                    const out = (m.obj.limit && typeof m.obj.limit.output === 'number') ? m.obj.limit.output : '';
+                    modelRowsHtml += `
+                        <div class="model-row">
+                            <input type="text" class="model-id" placeholder="Model ID" value="${esc(m.id)}" oninput="setModel('${uid}', ${mi}, 'id', this.value)" title="Model ID (key in JSON)">
+                            <input type="text" class="model-name" placeholder="Display Name" value="${esc(typeof m.obj.name === 'string' ? m.obj.name : '')}" oninput="setModel('${uid}', ${mi}, 'name', this.value)" title="Model display name">
+                            <input type="number" class="model-limit" placeholder="ctx" min="1" step="1" value="${ctx}" oninput="setModel('${uid}', ${mi}, 'context', this.value)" title="Context limit (limit.context)">
+                            <input type="number" class="model-limit" placeholder="out" min="1" step="1" value="${out}" oninput="setModel('${uid}', ${mi}, 'output', this.value)" title="Output limit (limit.output)">
+                            <button type="button" class="btn btn--red" onclick="removeModel('${uid}', ${mi})" title="Remove model">
+                                <svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                            </button>
+                        </div>`;
+                }
+            });
+
+            row.innerHTML = headerHtml + `
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label class="input-label" for="key-${uid}">Key</label>
+                        <input type="text" id="key-${uid}" class="endpoint-key-input" placeholder="e.g., lmstudio" value="${esc(ep.key)}" oninput="setField('${uid}', 'key', this.value)" title="Provider key in the JSON">
+                    </div>
                 </div>
                 <div class="form-grid">
                     <div class="input-group">
-                        <label class="input-label" for="${rowId}-keyInput">Key</label>
-                        <input type="text" id="${rowId}-keyInput" class="endpoint-key-input" 
-                               placeholder="e.g., lmstudio" value="${key}" oninput="debouncedUpdate()">
-                    </div>
-                </div>
-                <div class="form-grid">
-                    <div class="input-group">
-                        <label class="input-label" for="${rowId}-name">Name</label>
-                        <input type="text" id="${rowId}-name" class="endpoint-name" 
-                               placeholder="e.g., Local Server" value="${name}" oninput="debouncedUpdate()">
+                        <label class="input-label" for="name-${uid}">Name</label>
+                        <input type="text" id="name-${uid}" class="endpoint-name" placeholder="e.g., Local Server" value="${esc(nameVal)}" oninput="setField('${uid}', 'name', this.value)">
                     </div>
                     <div class="input-group">
-                        <label class="input-label" for="${rowId}-npm">NPM Package</label>
-                        <input type="text" id="${rowId}-npm" class="endpoint-npm" 
-                               placeholder="${DEFAULT_NPM}" value="${npm}" oninput="debouncedUpdate()">
+                        <label class="input-label" for="npm-${uid}">NPM Package</label>
+                        <input type="text" id="npm-${uid}" class="endpoint-npm" placeholder="${DEFAULT_NPM}" value="${esc(npmVal)}" oninput="setField('${uid}', 'npm', this.value)">
                     </div>
                     <div class="input-group">
-                        <label class="input-label" for="${rowId}-baseurl">Base URL</label>
-                        <input type="text" id="${rowId}-baseurl" class="endpoint-baseurl" 
-                               placeholder="e.g., http://localhost:1234/v1" value="${baseURL}" oninput="debouncedUpdate()">
+                        <label class="input-label" for="baseurl-${uid}">Base URL</label>
+                        <input type="text" id="baseurl-${uid}" class="endpoint-baseurl" placeholder="e.g., http://localhost:1234/v1" value="${esc(baseURLVal)}" oninput="setField('${uid}', 'baseURL', this.value)">
                     </div>
                 </div>
                 <div class="model-section">
                     <div class="block-header">
-                        <div class="block-header__label">Models</div>
-                        <button type="button" class="btn" onclick="addModel('${rowId}')" style="font-size:11px;padding:5px 10px;">
+                        <div class="block-header__label">Models <span style="color:var(--label);text-transform:none;letter-spacing:0;">(${(ep.models || []).length})</span></div>
+                        <button type="button" class="btn" onclick="addModel('${uid}')" style="font-size:11px;padding:5px 10px;">
                             <svg class="icon" viewBox="0 0 24 24" style="width:11px;height:11px;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                             Add Model
                         </button>
                     </div>
-                    <div id="${rowId}-models"></div>
-                </div>
-            `;
+                    <div id="${uid}-models">${modelRowsHtml || '<div class="block-note" style="margin-bottom:4px;">No models yet — click Add Model.</div>'}</div>
+                </div>`;
+            return row;
+        }
 
-            if (endpointData.models && endpointData.models.length > 0) {
-                endpointData.models.forEach(model => addModel(rowId, model));
-            } else if (endpointData.models && typeof endpointData.models === 'object') {
-                Object.keys(endpointData.models).forEach(id => {
-                    const nameVal = typeof endpointData.models[id] === 'object' && !Array.isArray(endpointData.models[id]) ? endpointData.models[id].name : JSON.stringify(endpointData.models[id]);
-                    addModel(rowId, { id, name: nameVal });
-                });
+        function updateDupMarks() {
+            const counts = {};
+            endpoints.forEach(e => {
+                const k = (e.key || '').trim();
+                if (k) counts[k] = (counts[k] || 0) + 1;
+            });
+            endpoints.forEach(e => {
+                const input = document.getElementById('key-' + e.uid);
+                if (!input) return;
+                const k = (e.key || '').trim();
+                input.classList.toggle('dup', !!k && counts[k] > 1);
+            });
+        }
+
+        // === FIELD EDITING (edits mutate the stored original object) ===
+        function setField(uid, field, value) {
+            const ep = findEp(uid);
+            if (!ep || ep.raw !== undefined) return;
+
+            if (field === 'key') {
+                ep.key = value;
+                const label = document.getElementById('key-label-' + uid);
+                if (label) label.textContent = value.trim() || 'Endpoint';
+                updateDupMarks();
+            } else if (field === 'name') {
+                if (value.trim()) ep.data.name = value;
+                else delete ep.data.name;
+            } else if (field === 'npm') {
+                if (value.trim()) ep.data.npm = value;
+                else delete ep.data.npm;
+            } else if (field === 'baseURL') {
+                if (value.trim()) {
+                    if (typeof ep.data.options !== 'object' || ep.data.options === null || Array.isArray(ep.data.options)) ep.data.options = {};
+                    ep.data.options.baseURL = value.trim();
+                } else if (ep.data.options && typeof ep.data.options === 'object' && !Array.isArray(ep.data.options)) {
+                    delete ep.data.options.baseURL;
+                    if (Object.keys(ep.data.options).length === 0) delete ep.data.options;
+                }
             }
-
-            container.appendChild(row);
             debouncedUpdate();
         }
 
-        function addModel(endpointId, modelData = {}) {
-            const modelsContainer = document.getElementById(endpointId + '-models');
-            const rowId = 'model-' + Date.now();
+        function setModel(uid, index, field, value) {
+            const ep = findEp(uid);
+            const m = ep && Array.isArray(ep.models) ? ep.models[index] : null;
+            if (!m || m.raw !== undefined) return;
 
-            const row = document.createElement('div');
-            row.className = 'model-row';
-            row.id = rowId;
-
-            row.innerHTML = `
-                <input type="text" class="model-id" placeholder="Model ID" value="${modelData.id || ''}" oninput="debouncedUpdate()">
-                <input type="text" class="model-name" placeholder="Display Name" value="${modelData.name || ''}" oninput="debouncedUpdate()">
-                <button type="button" class="btn btn--red" onclick="removeModel('${rowId}')" title="Remove model">
-                    <svg class="icon" viewBox="0 0 24 24" style="width:12px;height:12px;"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-                </button>
-            `;
-
-            modelsContainer.appendChild(row);
+            if (field === 'id') {
+                m.id = value;
+            } else if (field === 'name') {
+                if (value.trim()) m.obj.name = value;
+                else delete m.obj.name;
+            } else if (field === 'context' || field === 'output') {
+                const n = parseInt(value, 10);
+                if (Number.isFinite(n) && n > 0) {
+                    if (typeof m.obj.limit !== 'object' || m.obj.limit === null || Array.isArray(m.obj.limit)) m.obj.limit = {};
+                    m.obj.limit[field] = n;
+                } else if (m.obj.limit && typeof m.obj.limit === 'object' && !Array.isArray(m.obj.limit)) {
+                    delete m.obj.limit[field];
+                    if (Object.keys(m.obj.limit).length === 0) delete m.obj.limit;
+                }
+            }
             debouncedUpdate();
         }
 
-        function removeEndpoint(id) {
-            const row = document.getElementById(id);
-            if (row) {
-                row.remove();
-                debouncedUpdate();
+        // === STRUCTURAL OPERATIONS ===
+        function addEndpoint() {
+            endpoints.push({
+                uid: nextUid('ep'),
+                key: '',
+                isNew: true,
+                data: { npm: DEFAULT_NPM },
+                models: []
+            });
+            renderEndpoints();
+            const last = document.getElementById('endpointsContainer').lastElementChild;
+            if (last) {
+                if (last.scrollIntoView) last.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                const firstInput = last.querySelector('.endpoint-key-input');
+                if (firstInput) firstInput.focus();
             }
+            debouncedUpdate();
         }
 
-        function editEndpoint(id) {
-            const row = document.getElementById(id);
-            if (!row) return;
-            const nameInput = row.querySelector('.endpoint-name');
-            if (nameInput) nameInput.focus();
-        }
-
-        function removeModel(id) {
-            const row = document.getElementById(id);
-            if (row) {
-                row.remove();
-                debouncedUpdate();
+        function removeEndpoint(uid) {
+            const ep = findEp(uid);
+            if (!ep) return;
+            if (!ep.isNew) {
+                if (!confirm(`Remove endpoint "${ep.key || 'Unnamed'}" and all its models from the output?`)) return;
             }
+            endpoints.splice(epIndex(uid), 1);
+            renderEndpoints();
+            debouncedUpdate();
         }
 
+        function duplicateEndpoint(uid) {
+            const i = epIndex(uid);
+            if (i < 0) return;
+            const clone = deepClone(endpoints[i]);
+            clone.uid = nextUid('ep');
+            clone.isNew = true;
+            if (clone.key) {
+                const keys = new Set(endpoints.map(e => (e.key || '').trim()));
+                let candidate = clone.key + '-copy';
+                let n = 1;
+                while (keys.has(candidate)) candidate = clone.key + '-copy-' + (++n);
+                clone.key = candidate;
+            }
+            endpoints.splice(i + 1, 0, clone);
+            renderEndpoints();
+            debouncedUpdate();
+        }
+
+        function moveEndpoint(uid, dir) {
+            const i = epIndex(uid);
+            const j = i + dir;
+            if (i < 0 || j < 0 || j >= endpoints.length) return;
+            const tmp = endpoints[i];
+            endpoints[i] = endpoints[j];
+            endpoints[j] = tmp;
+            renderEndpoints();
+            debouncedUpdate();
+        }
+
+        function addModel(uid) {
+            const ep = findEp(uid);
+            if (!ep || ep.raw !== undefined) return;
+            if (!Array.isArray(ep.models)) ep.models = [];
+            ep.models.push({ id: '', obj: {} });
+            renderEndpoints();
+            const holder = document.getElementById(uid + '-models');
+            const lastRow = holder ? holder.lastElementChild : null;
+            const input = lastRow ? lastRow.querySelector('.model-id') : null;
+            if (input) input.focus();
+            debouncedUpdate();
+        }
+
+        function removeModel(uid, index) {
+            const ep = findEp(uid);
+            if (!ep || !Array.isArray(ep.models)) return;
+            ep.models.splice(index, 1);
+            renderEndpoints();
+            debouncedUpdate();
+        }
+
+        // === DRAG & DROP REORDER ===
+        let dragUid = null;
+
+        function onDragStart(e, uid) {
+            if (e.target && e.target.closest && e.target.closest('input, textarea, button, select')) {
+                e.preventDefault();
+                return;
+            }
+            dragUid = uid;
+            e.dataTransfer.effectAllowed = 'move';
+            try { e.dataTransfer.setData('text/plain', uid); } catch (err) { /* old browsers */ }
+            e.currentTarget.classList.add('dragging');
+        }
+
+        function onDragOver(e, uid) {
+            if (!dragUid || dragUid === uid) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+            const rect = e.currentTarget.getBoundingClientRect();
+            const before = e.clientY < rect.top + rect.height / 2;
+            e.currentTarget.classList.toggle('drag-over-before', before);
+            e.currentTarget.classList.toggle('drag-over-after', !before);
+        }
+
+        function clearDragMarks(row) {
+            row.classList.remove('drag-over-before', 'drag-over-after');
+        }
+
+        function onDrop(e, uid) {
+            e.preventDefault();
+            const row = e.currentTarget;
+            const before = row.classList.contains('drag-over-before');
+            clearDragMarks(row);
+            if (!dragUid || dragUid === uid) return;
+
+            const from = epIndex(dragUid);
+            if (from < 0) return;
+            const [moved] = endpoints.splice(from, 1);
+            let to = epIndex(uid);
+            if (!before) to += 1;
+            endpoints.splice(to, 0, moved);
+            dragUid = null;
+            renderEndpoints();
+            debouncedUpdate();
+        }
+
+        function onDragEnd(row) {
+            clearDragMarks(row);
+            row.classList.remove('dragging');
+            dragUid = null;
+        }
+
+        // === IMPORT ===
         document.getElementById('importFile').addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (!file) return;
@@ -984,128 +1302,124 @@
                 return;
             }
 
+            let data;
             try {
-                const data = JSON.parse(trimmed);
-                if (!data.provider || typeof data.provider !== 'object') {
-                    if (!silent) alert('Invalid JSON format. Expected provider object.');
-                    return;
-                }
-
-                const schemaVersion = data.$schema || '';
-                if (schemaVersion) {
-                    console.log('Detected schema version:', schemaVersion);
-                }
-
-                const appTitleInput = document.getElementById('appTitle');
-                if (appTitleInput && data.title) {
-                    appTitleInput.value = data.title;
-                }
-
-                const rows = document.querySelectorAll('.endpoint-row');
-                for (let i = 0; i < rows.length; i++) {
-                    rows[i].remove();
-                }
-
-                basePasteConfig = deepClone(data);
-                basePasteProviders = deepClone(data.provider);
-
-                const providerKeys = Object.keys(data.provider);
-                providerKeys.forEach(key => {
-                    addEndpoint({ key, ...data.provider[key] });
-                });
-
-                if (!silent) {
-                    alert(`Successfully imported ${providerKeys.length} endpoint(s)!`);
-                }
-                generateJSON();
+                data = JSON.parse(trimmed);
             } catch (error) {
-                if (!silent) alert('Invalid JSON: ' + error.message);
+                if (!silent) alert('Invalid JSON: ' + error.message + '\n\nThe config must be valid JSON — trailing commas, comments and unterminated quotes are not supported.');
+                return;
+            }
+            if (data === null || typeof data !== 'object' || Array.isArray(data)) {
+                if (!silent) alert('Invalid JSON format. Expected a config object at the top level.');
+                return;
+            }
+
+            // Detect the endpoints section: "provider" or "providers"
+            let sectionKey = null;
+            if (data.provider && typeof data.provider === 'object' && !Array.isArray(data.provider)) {
+                sectionKey = 'provider';
+            } else if (data.providers && typeof data.providers === 'object' && !Array.isArray(data.providers)) {
+                sectionKey = 'providers';
+            }
+            if (!sectionKey) {
+                if (!silent) alert('No endpoints detected. Expected a top-level "provider" or "providers" object.');
+                return;
+            }
+
+            const section = data[sectionKey];
+            const schema = typeof data.$schema === 'string' ? data.$schema : '';
+
+            providerKeyPosition = Object.keys(data).indexOf(sectionKey);
+            const base = deepClone(data);
+            delete base[sectionKey];
+            baseConfig = base;
+            providerKey = sectionKey;
+
+            endpoints = Object.keys(section).map(epKey => {
+                const val = section[epKey];
+                if (val && typeof val === 'object' && !Array.isArray(val)) {
+                    const ep = { uid: nextUid('ep'), key: epKey, isNew: false, data: val, models: [] };
+                    const models = (val.models && typeof val.models === 'object' && !Array.isArray(val.models)) ? val.models : {};
+                    ep.models = Object.keys(models).map(id => {
+                        const m = models[id];
+                        return (m && typeof m === 'object' && !Array.isArray(m)) ? { id, obj: m } : { id, raw: m };
+                    });
+                    return ep;
+                }
+                return { uid: nextUid('ep'), key: epKey, isNew: false, raw: val };
+            });
+
+            const appTitleInput = document.getElementById('appTitle');
+            if (appTitleInput && typeof data.title === 'string') appTitleInput.value = data.title;
+
+            const note = document.getElementById('sourceNote');
+            if (note) {
+                note.textContent = `Detected "${sectionKey}" section with ${endpoints.length} endpoint(s)` + (schema ? ` — schema: ${schema}` : '');
+            }
+
+            renderEndpoints();
+            debouncedUpdate();
+            generateJSON();
+
+            if (!silent) {
+                const modelCount = endpoints.reduce((n, e) => n + ((e.models && e.models.length) || 0), 0);
+                alert(`Imported ${endpoints.length} endpoint(s) and ${modelCount} model(s) from "${sectionKey}".`);
             }
         }
 
+        // === GENERATE ===
         function generateJSON() {
             try {
-                let output = {};
-                if (basePasteConfig) {
-                    const cloned = deepClone(basePasteConfig);
-                    Object.keys(cloned).forEach(key => {
-                        if (key === 'provider') return;
-                        output[key] = cloned[key];
-                    });
-                }
+                const providerObj = {};
 
-                let providerObj = {};
-                if (basePasteProviders) {
-                    const provCloned = deepClone(basePasteProviders);
-                    Object.keys(provCloned).forEach(key => {
-                        providerObj[key] = provCloned[key];
-                    });
-                }
-
-                const rows = document.querySelectorAll('.endpoint-row');
-                for (let i = 0; i < rows.length; i++) {
-                    const row = rows[i];
-                    const key = row.querySelector('.endpoint-key-input')?.value || `provider${i}`;
-                    const name = row.querySelector('.endpoint-name')?.value || 'Unnamed Endpoint';
-                    const npm = row.querySelector('.endpoint-npm')?.value || DEFAULT_NPM;
-                    const baseURL = (row.querySelector('.endpoint-baseurl')?.value || '').trim();
-
-                    const modelsObj = {};
-                    const modelRows = row.querySelectorAll('.model-row');
-                    for (let j = 0; j < modelRows.length; j++) {
-                        const m = modelRows[j];
-                        const modelId = m.querySelector('.model-id')?.value || '';
-                        const modelName = m.querySelector('.model-name')?.value || '';
-                        if (modelId) {
-                            modelsObj[modelId] = { name: modelName };
-                        }
-                    }
-
-                    if (providerObj[key]) {
-                        const existing = providerObj[key];
-                        let mergedOptions = {};
-                        if (existing.options && typeof existing.options === 'object') {
-                            Object.keys(existing.options).forEach(k => mergedOptions[k] = existing.options[k]);
-                        }
-                        if (baseURL) {
-                            mergedOptions.baseURL = baseURL;
-                        }
-
-                        providerObj[key] = {
-                            ...existing,
-                            npm,
-                            name,
-                            options: Object.keys(mergedOptions).length > 0 ? mergedOptions : undefined,
-                            models: Object.keys(modelsObj).length > 0 ? modelsObj : (existing.models || {})
-                        };
+                endpoints.forEach((ep, i) => {
+                    let value;
+                    if (ep.raw !== undefined) {
+                        value = ep.raw;
                     } else {
-                        const newObj = { npm, name };
-                        if (baseURL) newObj.options = { baseURL };
-                        if (Object.keys(modelsObj).length > 0) newObj.models = modelsObj;
-                        providerObj[key] = newObj;
+                        value = deepClone(ep.data);
+                        const modelsObj = {};
+                        (ep.models || []).forEach(m => {
+                            if (m.id && m.id.trim()) {
+                                modelsObj[m.id.trim()] = (m.raw !== undefined) ? m.raw : m.obj;
+                            }
+                        });
+                        if (Object.keys(modelsObj).length > 0) value.models = modelsObj;
+                        else delete value.models;
+                        if (value.options && typeof value.options === 'object' && !Array.isArray(value.options) && Object.keys(value.options).length === 0) delete value.options;
                     }
-                }
-
-                Object.keys(providerObj).forEach(k => {
-                    const ep = providerObj[k];
-                    if (!ep || typeof ep !== 'object') return;
-                    if (ep.options && typeof ep.options === 'object' && Object.keys(ep.options).length === 0) delete ep.options;
-                    if (ep.models && typeof ep.models === 'object' && Object.keys(ep.models).length === 0) delete ep.models;
+                    const key = (ep.key && ep.key.trim()) || ('provider' + i);
+                    providerObj[key] = value;
                 });
 
-                if (Object.keys(providerObj).length > 0) {
-                    output.provider = providerObj;
-                }
+                const outKey = providerKey || 'provider';
+                const hasSection = endpoints.length > 0 || !!providerKey;
+                const base = baseConfig ? deepClone(baseConfig) : {};
+                let output = {};
 
-                if (!output.$schema && (!output.provider || Object.keys(output.provider).length === 0)) {
-                    output.$schema = 'https://opencode.ai/config.json';
+                if (hasSection) {
+                    const baseKeys = Object.keys(base);
+                    if (providerKey && providerKeyPosition >= 0 && providerKeyPosition <= baseKeys.length) {
+                        // Rebuild preserving the original position of the endpoints section
+                        const merged = baseKeys.slice();
+                        merged.splice(Math.min(providerKeyPosition, merged.length), 0, providerKey);
+                        merged.forEach(k => {
+                            output[k] = (k === providerKey) ? providerObj : base[k];
+                        });
+                    } else {
+                        Object.keys(base).forEach(k => { output[k] = base[k]; });
+                        output[outKey] = providerObj;
+                    }
+                } else {
+                    Object.keys(base).forEach(k => { output[k] = base[k]; });
+                    if (!output.$schema) output.$schema = 'https://opencode.ai/config.json';
                     output.provider = {};
                 }
 
                 const jsonStr = JSON.stringify(output, null, 2);
                 document.getElementById('codeOutput').textContent = jsonStr;
                 document.getElementById('codeOutputRaw').textContent = jsonStr;
-                Prism.highlightAll();
+                if (window.Prism) Prism.highlightAll();
             } catch (e) {
                 console.error('Generate JSON error:', e);
             }
@@ -1161,7 +1475,7 @@
                     try { codeOutputEl.textContent = JSON.stringify(JSON.parse(codeOutputEl.textContent), null, 2); } catch(e) {}
                 }
 
-                Prism.highlightAll();
+                if (window.Prism) Prism.highlightAll();
             } catch (e) {
                 console.error('Show left output error:', e);
             }
@@ -1189,7 +1503,7 @@
                     try { codeOutputRawEl.textContent = JSON.stringify(JSON.parse(codeOutputRawEl.textContent), null, 2); } catch(e) {}
                 }
 
-                Prism.highlightAll();
+                if (window.Prism) Prism.highlightAll();
             } catch (e) {
                 console.error('Show right output error:', e);
             }
@@ -1199,35 +1513,40 @@
             if (!confirm('Reset all data?')) return;
 
             try {
+                endpoints = [];
+                baseConfig = null;
+                providerKey = null;
+                providerKeyPosition = -1;
+                uidSeq = 0;
+
                 const appTitleInput = document.getElementById('appTitle');
                 if (appTitleInput) appTitleInput.value = '';
-                
-                const rows = document.querySelectorAll('.endpoint-row');
-                for (let i = 0; i < rows.length; i++) {
-                    rows[i].remove();
-                }
-                
+
+                const note = document.getElementById('sourceNote');
+                if (note) note.textContent = DEFAULT_SOURCE_NOTE;
+
+                renderEndpoints();
+
                 localStorage.removeItem('aiHarnessData');
                 document.getElementById('codeOutput').textContent = '// merged output appears here';
                 document.getElementById('codeOutputRaw').textContent = '// raw output appears here';
-                Prism.highlightAll();
+                if (window.Prism) Prism.highlightAll();
             } catch (e) {
                 console.error('Reset error:', e);
             }
         }
 
         loadSavedData();
-
-        setTimeout(generateJSON, 100);
+        generateJSON();
 
         const savedTheme = localStorage.getItem('aiHarnessTheme') || 'dark';
         let isDarkMode = savedTheme === 'dark';
-        
+
         function applyTheme() {
             document.body.classList.toggle('light-mode', !isDarkMode);
             localStorage.setItem('aiHarnessTheme', isDarkMode ? 'dark' : 'light');
         }
-        
+
         function toggleTheme() {
             isDarkMode = !isDarkMode;
             applyTheme();
